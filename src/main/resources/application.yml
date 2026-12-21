@@ -8,6 +8,13 @@ spring:
   flyway:
     locations: classpath:db/migration
 
+server:
+  servlet:
+    session:
+      cookie:
+        # Stops other sites from making requests with the user's login (see SecurityConfig).
+        same-site: strict
+
 tmdb:
   api-key: ${TMDB_API_KEY}
 

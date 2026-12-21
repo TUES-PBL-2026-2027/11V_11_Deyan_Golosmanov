@@ -1,12 +1,15 @@
 package bg.tues.sceneit.controller;
 
 import bg.tues.sceneit.domain.User;
+import bg.tues.sceneit.security.JsonAuthenticationEntryPoint;
+import bg.tues.sceneit.security.SecurityConfig;
 import bg.tues.sceneit.service.InvalidRegistrationException;
 import bg.tues.sceneit.service.UserRegistrationService;
 import bg.tues.sceneit.service.UsernameTakenException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -22,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(UserController.class)
+@Import({SecurityConfig.class, JsonAuthenticationEntryPoint.class})
 class UserControllerTest {
 
     private static final String USERS_URL = "/api/users";
