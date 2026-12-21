@@ -1,0 +1,26 @@
+# Build output
+target/
+build/
+*.class
+*.jar
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets and local config
+.env
+*.env
+application-local.properties
+k8s/secret.yaml
+
+# Logs
+*.log
