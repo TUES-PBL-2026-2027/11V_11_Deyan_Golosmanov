@@ -1,4 +1,4 @@
-package bg.tues.sceneit.service;
+package bg.tues.sceneit.support;
 
 import bg.tues.sceneit.domain.User;
 import bg.tues.sceneit.repository.UserRepository;
@@ -10,7 +10,7 @@ import java.util.Optional;
 /**
  * Keeps users in a list so service tests run without a database.
  */
-class InMemoryUserRepository implements UserRepository {
+public class InMemoryUserRepository implements UserRepository {
 
     private final List<User> users = new ArrayList<>();
 

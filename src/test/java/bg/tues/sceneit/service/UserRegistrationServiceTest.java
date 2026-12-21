@@ -1,6 +1,7 @@
 package bg.tues.sceneit.service;
 
 import bg.tues.sceneit.domain.User;
+import bg.tues.sceneit.support.InMemoryUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
