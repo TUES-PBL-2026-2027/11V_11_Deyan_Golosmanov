@@ -17,6 +17,8 @@ server:
 
 tmdb:
   api-key: ${TMDB_API_KEY}
+  base-url: https://api.themoviedb.org/3
+  image-base-url: https://image.tmdb.org/t/p/w342
 
 management:
   endpoints:
