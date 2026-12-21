@@ -1,6 +1,7 @@
 package bg.tues.sceneit.controller;
 
 import bg.tues.sceneit.domain.User;
+import bg.tues.sceneit.security.AuthenticatedUser;
 import bg.tues.sceneit.security.JsonAuthenticationEntryPoint;
 import bg.tues.sceneit.security.SecurityConfig;
 import bg.tues.sceneit.service.InvalidRegistrationException;
@@ -20,6 +21,8 @@ import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -29,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class UserControllerTest {
 
     private static final String USERS_URL = "/api/users";
+    private static final String CURRENT_USER_URL = "/api/users/me";
     private static final long USER_ID = 1L;
     private static final String USERNAME = "deyan";
     private static final String EMAIL = "deyan@example.com";
@@ -97,5 +101,23 @@ class UserControllerTest {
         mockMvc.perform(post(USERS_URL).contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").value(containsString(USERNAME)));
+    }
+
+    @Test
+    void currentUserReturnsLoggedInUserWithoutPasswordHash() throws Exception {
+        AuthenticatedUser loggedIn = new AuthenticatedUser(new User(USER_ID, USERNAME, EMAIL, PASSWORD_HASH, CREATED_AT));
+
+        mockMvc.perform(get(CURRENT_USER_URL).with(user(loggedIn)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(USER_ID))
+                .andExpect(jsonPath("$.username").value(USERNAME))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist());
+    }
+
+    @Test
+    void currentUserReturnsUnauthorizedWithoutLogin() throws Exception {
+        mockMvc.perform(get(CURRENT_USER_URL))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("You need to log in first"));
     }
 }

@@ -1,9 +1,12 @@
 package bg.tues.sceneit.controller;
 
 import bg.tues.sceneit.domain.User;
+import bg.tues.sceneit.security.AuthenticatedUser;
 import bg.tues.sceneit.service.UserRegistrationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,5 +28,10 @@ public class UserController {
     public UserResponse register(@Valid @RequestBody RegisterUserRequest request) {
         User user = registrationService.register(request.username(), request.email(), request.password());
         return UserResponse.from(user);
+    }
+
+    @GetMapping("/me")
+    public UserResponse currentUser(@AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return UserResponse.from(currentUser.user());
     }
 }

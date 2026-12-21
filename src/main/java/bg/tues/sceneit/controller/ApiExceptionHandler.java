@@ -5,6 +5,7 @@ import bg.tues.sceneit.service.InvalidRegistrationException;
 import bg.tues.sceneit.service.UsernameTakenException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -19,6 +20,7 @@ public class ApiExceptionHandler {
 
     private static final String INVALID_REQUEST = "Request is invalid";
     private static final String UNREADABLE_BODY = "Request body is missing or is not valid JSON";
+    private static final String INVALID_CREDENTIALS = "Invalid username or password";
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -38,6 +40,13 @@ public class ApiExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiError handleInvalidRegistration(InvalidRegistrationException exception) {
         return new ApiError(exception.getMessage());
+    }
+
+    // One message for a wrong username and a wrong password, so the response does not reveal which usernames exist.
+    @ExceptionHandler(AuthenticationException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ApiError handleFailedLogin() {
+        return new ApiError(INVALID_CREDENTIALS);
     }
 
     @ExceptionHandler({UsernameTakenException.class, EmailTakenException.class})
