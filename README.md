@@ -1,32 +1,39 @@
 # SceneIt
 
-SceneIt is a social web app for friends who love movies and shows. Users log what they watched,
-rate it from 1 to 10, comment on each other's logs, follow their friends' activity and get
-recommendations based on what their friends enjoyed.
+SceneIt is a social web app for friends who love movies and shows. Users can:
 
-This is a school project (TUES PBL 2026/2027). The backend is a Spring Boot 3 application on
-Java 21 with a PostgreSQL database managed by Flyway migrations.
+- search movies and shows from TMDB
+- log what they watched or want to watch, with a rating from 1 to 10 and a comment
+- add friends, follow what they watch and comment on it
+- get recommendations based on friends with similar taste, public ratings and favourite genres, each with
+  its reasons
 
-## Requirements
+This is a school project (TUES PBL 2026/2027). This repository contains the backend: a REST API in Java 21 and
+Spring Boot 3.5 with a PostgreSQL 16 database.
 
-- Docker with Docker Compose (to run the app)
-- Java 21 and Maven 3.9+ (to build and test without Docker)
+## Run it
 
-## Running locally
+You need Git, Docker with Docker Compose, and a free TMDB API key (the "API Key" on
+<https://www.themoviedb.org/settings/api>).
 
-1. Copy the example environment file and fill in your own values:
+1. Get the code and create your settings file:
 
    ```bash
+   git clone https://github.com/TUES-PBL-2026-2027/11V_11_Deyan_Golosmanov.git sceneit
+   cd sceneit
    cp .env.example .env
    ```
 
-2. Build and start the database and the API:
+2. Open `.env`, set `DB_PASSWORD` to a password of your choice and `TMDB_API_KEY` to your key. If another
+   PostgreSQL already uses port 5432 on your computer, also change `DB_PORT`, for example to 55432.
+
+3. Build and start the database and the API:
 
    ```bash
    docker compose up --build
    ```
 
-3. Check that the API is running:
+4. In a second terminal, check that it runs:
 
    ```bash
    curl localhost:8080/api/health
@@ -34,59 +41,150 @@ Java 21 with a PostgreSQL database managed by Flyway migrations.
 
    Expected response: `{"status":"ok","app":"SceneIt"}`
 
-All credentials come from environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
-`TMDB_API_KEY`). The real `.env` file is gitignored and must never be committed.
+Stop it with `Ctrl+C` or `docker compose down`. The data stays in the `pgdata` volume. The database tables are
+created and changed by Flyway migrations every time the API starts.
 
-## API
+All passwords and keys come from environment variables. The real `.env` is in `.gitignore` and must never be
+committed.
 
-| Method | Path                       | Login needed | What it does                                 |
-|--------|----------------------------|--------------|----------------------------------------------|
-| GET    | `/api/health`              | no           | Shows that the API is running                |
-| POST   | `/api/users`               | no           | Registers a user                             |
-| POST   | `/api/auth/login`          | no           | Logs in and starts a session (cookie)        |
-| POST   | `/api/auth/logout`         | yes          | Logs out                                     |
-| GET    | `/api/users/me`            | yes          | Returns the logged-in user                   |
-| GET    | `/api/search?query=...`    | yes          | Searches movies and shows in TMDB            |
+### Try it with curl
 
-Errors always come back as `{"error": "..."}`. Example session with `curl`, where `-c` saves the login
-cookie and `-b` sends it back:
+`-c` saves the login cookie and `-b` sends it back:
 
 ```bash
 curl -X POST localhost:8080/api/users -H "Content-Type: application/json" \
-  -d '{"username":"deyan","email":"deyan@example.com","password":"secret123"}'
+  -d '{"username":"ana","email":"ana@example.com","password":"choose-a-password"}'
 curl -c cookies.txt -X POST localhost:8080/api/auth/login -H "Content-Type: application/json" \
-  -d '{"username":"deyan","password":"secret123"}'
+  -d '{"username":"ana","password":"choose-a-password"}'
 curl -b cookies.txt "localhost:8080/api/search?query=inception"
+curl -b cookies.txt -X POST localhost:8080/api/logs -H "Content-Type: application/json" \
+  -d '{"tmdbId":27205,"type":"MOVIE","status":"WATCHED","rating":9,"comment":"Great"}'
+curl -b cookies.txt localhost:8080/api/recommendations
 ```
 
-## Running the tests
+## Test it
+
+You need JDK 21 or newer and Maven 3.8 or newer. The tests need no database, Docker or API key; Maven only
+needs internet the first time, to download the libraries.
 
 ```bash
 mvn test
 ```
 
-The tests do not need a database.
+GitHub Actions runs the same command on every push to `main` (`.github/workflows/ci.yml`).
 
-## Package structure
+## API
 
-All code lives under `src/main/java/bg/tues/sceneit/`:
+Every endpoint needs a login, except the ones marked "public". The current user always comes from the session.
 
-| Package          | Responsibility                                                                  |
-|------------------|---------------------------------------------------------------------------------|
-| `controller`     | REST controllers. Map HTTP requests to service calls; no SQL or business rules. |
-| `service`        | Business rules. Depend only on repository interfaces.                           |
-| `domain`         | Core entities and value objects.                                                |
-| `recommendation` | Recommendation logic based on friends' activity and ratings.                    |
-| `event`          | Domain events (for example a new watch log) that feed the activity stream.      |
-| `repository`     | Repository interfaces used by the service layer.                                |
-| `persistence`    | Database implementations of the repository interfaces.                          |
-| `catalog`        | `MediaCatalog` interface and its TMDB adapter (`TmdbMediaCatalog`).             |
-| `security`       | Login, sessions and password hashing (Spring Security, BCrypt).                 |
-| `config`         | Application-wide beans such as the clock.                                       |
+| Method | Path | What it does |
+| --- | --- | --- |
+| GET | `/api/health` | Shows that the API is running (public) |
+| POST | `/api/users` | Registers a user: `username`, `email`, `password` (public) |
+| GET | `/api/users/me` | The logged-in user |
+| POST | `/api/auth/login` | Logs in: `username`, `password` (public) |
+| POST | `/api/auth/logout` | Logs out |
+| GET | `/api/search?query=` | Searches movies and shows |
+| POST | `/api/logs` | Logs a title: `tmdbId`, `type` (`MOVIE`, `SHOW`), `status` (`WATCHED`, `WATCHLIST`), optional `rating`, `watchedAt`, `comment`. Logging a title again updates its log |
+| GET | `/api/logs` | My logs, last changed first |
+| PUT | `/api/logs/{id}` | Replaces `status`, `rating`, `watchedAt` and `comment` of my log |
+| DELETE | `/api/logs/{id}` | Deletes my log |
+| POST | `/api/friends/requests` | Sends a friend request: `username` |
+| GET | `/api/friends/requests/incoming` | Requests waiting for my answer |
+| GET | `/api/friends/requests/outgoing` | My requests waiting for an answer |
+| POST | `/api/friends/requests/{id}/accept` | Accepts a request sent to me |
+| POST | `/api/friends/requests/{id}/decline` | Declines a request sent to me |
+| GET | `/api/friends` | My friends |
+| DELETE | `/api/friends/{username}` | Removes a friend |
+| GET | `/api/friends/{username}/logs?page=0` | What one friend watched, 20 per page |
+| GET | `/api/feed?page=0` | What all my friends watched, last changed first, 20 per page |
+| GET | `/api/logs/{id}/comments` | Comments on my log or a friend's log |
+| POST | `/api/logs/{id}/comments` | Adds a comment: `text` |
+| DELETE | `/api/comments/{id}` | Deletes my comment |
+| GET | `/api/recommendations` | Up to 20 titles with `score` from 0 to 1 and `reasons` |
 
-Layer rule: `controller -> service -> repository` interfaces.
+Errors come back as `{"error": "..."}` with 400 for invalid input, 401 without a login, 404 when something does
+not exist or is not yours to see, 409 for conflicts and 503 when TMDB is unavailable.
 
-Database migrations are in `src/main/resources/db/migration/` and run automatically on startup.
+## Architecture
+
+```mermaid
+flowchart TD
+    client[Client] --> controller
+    controller[controller<br/>HTTP and JSON] --> service[service<br/>business rules]
+    service --> engine[recommendation<br/>RecommendationEngine, Scorer]
+    service --> repository[repository<br/>interfaces]
+    service --> catalog[catalog<br/>MediaCatalog interface]
+    persistence[persistence<br/>JDBC and SQL] -. implements .-> repository
+    tmdb[TmdbMediaCatalog] -. implements .-> catalog
+    persistence --> db[(PostgreSQL)]
+    tmdb --> api[TMDB API]
+```
+
+Services know only interfaces, so they never see SQL or TMDB's JSON. Tests replace the database and TMDB with
+simple in-memory versions.
+
+All code is in `src/main/java/bg/tues/sceneit/`:
+
+| Package | Responsibility |
+| --- | --- |
+| `controller` | REST endpoints, request and response formats, errors to status codes |
+| `service` | Business rules, one job per service |
+| `domain` | `Media` with `Movie` and `Show`, `WatchLog`, `Rating`, `Friendship`, `Comment`, `User`. Objects that break a rule cannot be created |
+| `recommendation` | The recommendation maths, in plain Java |
+| `repository` | Storage interfaces |
+| `persistence` | PostgreSQL implementations, the only place with SQL |
+| `catalog` | `MediaCatalog` interface and its TMDB implementation |
+| `security` | Login, sessions, password hashing |
+| `config` | Shared beans such as the clock |
+
+## Recommendations
+
+Candidates are the titles friends rated plus TMDB's suggestions for the user's 3 best rated titles. A user without
+ratings gets popular titles. Titles the user already logged are never recommended.
+
+Each candidate gets up to three opinions, each with a score from 0 to 1 and a weight:
+
+1. **Friends.** Two people have similar taste if their ratings for the same titles are close. A friend's opinion
+   counts more the closer the taste is and the more titles both rated. The more trusted friends rated a title, the
+   higher the weight (up to 0.6).
+2. **Public.** The TMDB rating, where a title with few votes is pulled towards the average, so that one 10/10 vote
+   does not beat thousands of 8.5 votes. Weight 0.3.
+3. **Genres.** Whether the user rates the genres of the title above or below their own average. Weight 0.2.
+
+The final score is the weighted average of the opinions that exist. A new user has only the public one.
+
+| Value | Formula |
+| --- | --- |
+| Similarity | `1 - averageDifference / 9` |
+| Trust, for `n` shared titles | `similarity * n / (n + 5)` |
+| Friend score | `(sum(trust * rating) / sum(trust) - 1) / 9`, weight `0.6 * T / (T + 1)` with `T = sum(trust)` |
+| Public score | `(v / (v + 500) * R + 500 / (v + 500) * C) / 10`, for TMDB rating `R`, `v` votes and average `C` of our stored titles |
+| Genre score | `0.5 + offset / 6`, where `offset` averages `(genreAverage - myAverage) * n / (n + 3)` over the genres |
+| Final score | `sum(weight * score) / sum(weight)` |
+
+All numbers are in `ScoringConstants`.
+
+## Design patterns
+
+**Adapter: `catalog/TmdbMediaCatalog`**
+
+- *Problem:* TMDB has its own JSON, with different field names for movies and shows, genres as numbers and its
+  own errors. Spread through the code, every change at TMDB would break many classes.
+- *Why it fits:* `TmdbMediaCatalog` turns TMDB's answers into our `Movie` and `Show` objects behind the
+  `MediaCatalog` interface. Another source needs only a new implementation, and tests use `FakeMediaCatalog`.
+- *Where:* `MediaCatalog`, `TmdbMediaCatalog`, `TmdbTitleMapper`; used by `MediaSearchService`,
+  `WatchLogService` and `CatalogSuggestions`.
+
+**Strategy: `recommendation/Scorer`**
+
+- *Problem:* there are several independent ways to judge a title, and more may come. In one class they would be a
+  long method that has to change for every new idea.
+- *Why it fits:* each way is its own `Scorer`. `RecommendationEngine` gets a list of them and only combines the
+  results. A new scorer is a new class; the engine stays the same.
+- *Where:* `Scorer`, `FriendScorer`, `PublicScorer`, `GenreScorer`, `RecommendationEngine`.
+
+Data access also goes through repository interfaces (`repository`, implemented in `persistence`).
 
 ## Credits
 
