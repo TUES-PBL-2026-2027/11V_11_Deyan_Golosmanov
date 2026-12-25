@@ -146,14 +146,14 @@ class FriendshipServiceTest {
         Friendship outgoing = service.sendRequest(deyan, ivan.username());
         Friendship incoming = service.sendRequest(maria, deyan.username());
 
-        assertThat(service.listOutgoingRequests(deyan.id())).containsExactly(outgoing);
-        assertThat(service.listIncomingRequests(deyan.id())).containsExactly(incoming);
+        assertThat(service.findOutgoingRequests(deyan.id())).containsExactly(outgoing);
+        assertThat(service.findIncomingRequests(deyan.id())).containsExactly(incoming);
 
         clock.setInstant(ANSWERED_AT);
         service.acceptRequest(deyan.id(), incoming.id());
 
-        assertThat(service.listIncomingRequests(deyan.id())).isEmpty();
-        assertThat(service.listOutgoingRequests(deyan.id())).containsExactly(outgoing);
+        assertThat(service.findIncomingRequests(deyan.id())).isEmpty();
+        assertThat(service.findOutgoingRequests(deyan.id())).containsExactly(outgoing);
     }
 
     @Test
@@ -231,8 +231,8 @@ class FriendshipServiceTest {
         service.acceptRequest(ivan.id(), askedByDeyan.id());
         service.acceptRequest(deyan.id(), askedByMaria.id());
 
-        assertThat(service.listFriends(deyan.id())).containsExactly(ivan, maria);
-        assertThat(service.listFriends(ivan.id())).containsExactly(deyan);
+        assertThat(service.findFriends(deyan.id())).containsExactly(ivan, maria);
+        assertThat(service.findFriends(ivan.id())).containsExactly(deyan);
     }
 
     @Test
@@ -243,8 +243,8 @@ class FriendshipServiceTest {
 
         service.removeFriend(ivan.id(), deyan.username());
 
-        assertThat(service.listFriends(deyan.id())).isEmpty();
-        assertThat(service.listFriends(ivan.id())).isEmpty();
+        assertThat(service.findFriends(deyan.id())).isEmpty();
+        assertThat(service.findFriends(ivan.id())).isEmpty();
         assertThat(friendshipRepository.findBetween(deyan.id(), ivan.id())).isEmpty();
     }
 

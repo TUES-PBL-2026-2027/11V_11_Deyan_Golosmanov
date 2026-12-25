@@ -56,13 +56,13 @@ public class FriendshipService {
                 .orElseGet(() -> friendshipRepository.save(Friendship.request(requester, addressee, clock.instant())));
     }
 
-    public List<Friendship> listIncomingRequests(long userId) {
+    public List<Friendship> findIncomingRequests(long userId) {
         return friendshipRepository.findByUserIdAndStatus(userId, FriendshipStatus.PENDING).stream()
                 .filter(friendship -> friendship.addressee().id() == userId)
                 .toList();
     }
 
-    public List<Friendship> listOutgoingRequests(long userId) {
+    public List<Friendship> findOutgoingRequests(long userId) {
         return friendshipRepository.findByUserIdAndStatus(userId, FriendshipStatus.PENDING).stream()
                 .filter(friendship -> friendship.requester().id() == userId)
                 .toList();
@@ -80,7 +80,7 @@ public class FriendshipService {
         return friendshipRepository.save(request.decline(clock.instant()));
     }
 
-    public List<UserProfile> listFriends(long userId) {
+    public List<UserProfile> findFriends(long userId) {
         return friendshipRepository.findByUserIdAndStatus(userId, FriendshipStatus.ACCEPTED).stream()
                 .map(friendship -> friendship.friendOf(userId))
                 .sorted(BY_USERNAME)

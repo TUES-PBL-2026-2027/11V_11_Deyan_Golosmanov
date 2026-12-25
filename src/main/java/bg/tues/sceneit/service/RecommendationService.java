@@ -53,7 +53,7 @@ public class RecommendationService {
      * The best titles for the user that they have not logged yet, best first.
      */
     public List<Recommendation> recommendFor(long userId) {
-        List<UserProfile> friends = friendshipService.listFriends(userId);
+        List<UserProfile> friends = friendshipService.findFriends(userId);
         Map<Long, List<WatchLog>> logsByUser = findLogsByUser(userId, friends);
         List<WatchLog> ownLogs = logsByUser.getOrDefault(userId, List.of());
 

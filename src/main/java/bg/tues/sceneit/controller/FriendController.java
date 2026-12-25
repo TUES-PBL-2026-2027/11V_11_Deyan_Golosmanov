@@ -36,15 +36,15 @@ public class FriendController {
     }
 
     @GetMapping("/requests/incoming")
-    public List<FriendRequestResponse> listIncomingRequests(@AuthenticationPrincipal AuthenticatedUser currentUser) {
-        return friendshipService.listIncomingRequests(currentUser.user().id()).stream()
+    public List<FriendRequestResponse> findIncomingRequests(@AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return friendshipService.findIncomingRequests(currentUser.user().id()).stream()
                 .map(FriendRequestResponse::from)
                 .toList();
     }
 
     @GetMapping("/requests/outgoing")
-    public List<FriendRequestResponse> listOutgoingRequests(@AuthenticationPrincipal AuthenticatedUser currentUser) {
-        return friendshipService.listOutgoingRequests(currentUser.user().id()).stream()
+    public List<FriendRequestResponse> findOutgoingRequests(@AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return friendshipService.findOutgoingRequests(currentUser.user().id()).stream()
                 .map(FriendRequestResponse::from)
                 .toList();
     }
@@ -64,8 +64,8 @@ public class FriendController {
     }
 
     @GetMapping
-    public List<FriendResponse> listFriends(@AuthenticationPrincipal AuthenticatedUser currentUser) {
-        return friendshipService.listFriends(currentUser.user().id()).stream()
+    public List<FriendResponse> findFriends(@AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return friendshipService.findFriends(currentUser.user().id()).stream()
                 .map(FriendResponse::from)
                 .toList();
     }

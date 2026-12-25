@@ -135,8 +135,8 @@ class FriendControllerTest {
     void listIncomingAndOutgoingRequestsReturnUsernamesWithoutEmails() throws Exception {
         Friendship incoming = new Friendship(11L, IVAN_PROFILE, DEYAN_PROFILE, FriendshipStatus.PENDING, ASKED_AT, null);
         Friendship outgoing = new Friendship(12L, DEYAN_PROFILE, IVAN_PROFILE, FriendshipStatus.PENDING, ASKED_AT, null);
-        when(friendshipService.listIncomingRequests(DEYAN_PROFILE.id())).thenReturn(List.of(incoming));
-        when(friendshipService.listOutgoingRequests(DEYAN_PROFILE.id())).thenReturn(List.of(outgoing));
+        when(friendshipService.findIncomingRequests(DEYAN_PROFILE.id())).thenReturn(List.of(incoming));
+        when(friendshipService.findOutgoingRequests(DEYAN_PROFILE.id())).thenReturn(List.of(outgoing));
 
         mockMvc.perform(get(INCOMING_URL).with(user(DEYAN)))
                 .andExpect(status().isOk())
@@ -195,7 +195,7 @@ class FriendControllerTest {
 
     @Test
     void listFriendsReturnsUsernamesWithoutEmails() throws Exception {
-        when(friendshipService.listFriends(DEYAN_PROFILE.id())).thenReturn(List.of(IVAN_PROFILE));
+        when(friendshipService.findFriends(DEYAN_PROFILE.id())).thenReturn(List.of(IVAN_PROFILE));
 
         mockMvc.perform(get(FRIENDS_URL).with(user(DEYAN)))
                 .andExpect(status().isOk())

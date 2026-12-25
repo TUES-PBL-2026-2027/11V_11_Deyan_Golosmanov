@@ -31,7 +31,7 @@ public class FeedService {
      * @param page page number, starting from 0
      */
     public List<FeedEntry> findFeed(long userId, int page) {
-        List<Long> friendIds = friendshipService.listFriends(userId).stream().map(UserProfile::id).toList();
+        List<Long> friendIds = friendshipService.findFriends(userId).stream().map(UserProfile::id).toList();
         return findPage(friendIds, page);
     }
 
@@ -41,7 +41,7 @@ public class FeedService {
      * @throws NotFoundException if there is no such user or the two are not friends
      */
     public List<FeedEntry> findFriendHistory(long userId, String friendUsername, int page) {
-        UserProfile friend = friendshipService.listFriends(userId).stream()
+        UserProfile friend = friendshipService.findFriends(userId).stream()
                 .filter(profile -> profile.username().equalsIgnoreCase(friendUsername))
                 .findFirst()
                 .orElseThrow(() -> new NotFoundException("Friend not found"));
