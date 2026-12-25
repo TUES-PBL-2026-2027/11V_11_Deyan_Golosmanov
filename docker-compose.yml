@@ -7,7 +7,8 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
     ports:
       # DB_PORT lets the database start on a machine where another PostgreSQL already uses 5432.
-      - "${DB_PORT:-5432}:5432"
+      # 127.0.0.1 keeps it reachable from this computer only.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
