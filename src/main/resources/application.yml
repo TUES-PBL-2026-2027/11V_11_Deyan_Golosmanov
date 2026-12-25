@@ -7,6 +7,11 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     locations: classpath:db/migration
+  jackson:
+    deserialization:
+      # Without these a rating of 9.5 would silently become 9, and a status of 0 would mean WATCHED.
+      accept-float-as-int: false
+      fail-on-numbers-for-enums: true
 
 server:
   servlet:
