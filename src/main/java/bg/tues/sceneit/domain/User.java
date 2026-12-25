@@ -28,6 +28,13 @@ public record User(Long id, String username, String email, String passwordHash, 
         return new User(null, username, email, passwordHash, createdAt);
     }
 
+    /**
+     * The part of a saved user that others may see.
+     */
+    public UserProfile profile() {
+        return new UserProfile(id, username);
+    }
+
     // The password hash is left out so it never ends up in logs.
     @Override
     public String toString() {
