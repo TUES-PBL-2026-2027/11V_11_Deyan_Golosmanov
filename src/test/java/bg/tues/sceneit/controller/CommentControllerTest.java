@@ -69,6 +69,14 @@ class CommentControllerTest {
     }
 
     @Test
+    void addCommentRejectsZeroCharacterThatTheDatabaseCannotStore() throws Exception {
+        mockMvc.perform(post(COMMENTS_URL).with(user(DEYAN)).contentType(APPLICATION_JSON)
+                        .content("{\"text\": \"a\\u0000b\"}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void addCommentReturnsNotFoundForHiddenLog() throws Exception {
         when(service.addComment(AUTHOR, 5, "Same!")).thenThrow(new NotFoundException("Log not found"));
 

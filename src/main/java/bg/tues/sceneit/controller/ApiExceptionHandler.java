@@ -27,7 +27,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 public class ApiExceptionHandler {
 
     private static final String INVALID_REQUEST = "Request is invalid";
-    private static final String UNREADABLE_BODY = "Request body is missing or is not valid JSON";
+    private static final String UNREADABLE_BODY = "Request body is missing or not valid";
     private static final String INVALID_CREDENTIALS = "Invalid username or password";
     private static final String MISSING_PARAMETER = "Missing request parameter: ";
     private static final String INVALID_PARAMETER = "Invalid value for: ";
