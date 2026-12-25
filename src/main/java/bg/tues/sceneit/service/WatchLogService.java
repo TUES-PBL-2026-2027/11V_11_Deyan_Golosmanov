@@ -23,6 +23,8 @@ public class WatchLogService {
 
     private static final String LOG_NOT_FOUND = "Log not found";
     private static final String TITLE_NOT_FOUND = "Title not found";
+    // The oldest surviving film was shot in October 1888, so nobody can have watched anything earlier.
+    private static final LocalDate FIRST_FILM_DATE = LocalDate.of(1888, 10, 14);
     // The server clock is UTC, and east of it the user's calendar can already show the next day.
     private static final int TIME_ZONE_TOLERANCE_DAYS = 1;
 
@@ -50,7 +52,7 @@ public class WatchLogService {
      * @throws NotFoundException if neither the database nor the catalog knows the title
      */
     public WatchLog logTitle(long userId, MediaKey key, WatchEntry entry) {
-        rejectFutureDate(entry);
+        rejectImpossibleDate(entry);
         // The catalog call stays outside the transaction so a slow catalog does not hold a database connection.
         Media media = mediaRepository.findByKey(key)
                 .or(() -> mediaCatalog.find(key))
@@ -70,7 +72,7 @@ public class WatchLogService {
      * @throws NotFoundException if there is no such log or it belongs to someone else
      */
     public WatchLog editLog(long userId, long logId, WatchEntry newEntry) {
-        rejectFutureDate(newEntry);
+        rejectImpossibleDate(newEntry);
         WatchLog log = findOwnLog(userId, logId);
         log.changeEntry(newEntry);
         return watchLogRepository.save(log);
@@ -94,10 +96,16 @@ public class WatchLogService {
                 .orElseThrow(() -> new NotFoundException(LOG_NOT_FOUND));
     }
 
-    private void rejectFutureDate(WatchEntry entry) {
-        LocalDate latestAllowed = LocalDate.now(clock).plusDays(TIME_ZONE_TOLERANCE_DAYS);
-        if (entry.watchedAt() != null && entry.watchedAt().isAfter(latestAllowed)) {
+    private void rejectImpossibleDate(WatchEntry entry) {
+        LocalDate watchedAt = entry.watchedAt();
+        if (watchedAt == null) {
+            return;
+        }
+        if (watchedAt.isAfter(LocalDate.now(clock).plusDays(TIME_ZONE_TOLERANCE_DAYS))) {
             throw new DomainRuleException("Watched date cannot be in the future");
+        }
+        if (watchedAt.isBefore(FIRST_FILM_DATE)) {
+            throw new DomainRuleException("Watched date cannot be before the first film");
         }
     }
 }

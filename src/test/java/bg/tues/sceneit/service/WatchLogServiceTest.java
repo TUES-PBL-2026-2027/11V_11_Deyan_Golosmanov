@@ -109,6 +109,14 @@ class WatchLogServiceTest {
     }
 
     @Test
+    void watchedDateBeforeTheFirstFilmIsRejected() {
+        WatchEntry tooOld = new WatchEntry(WatchStatus.WATCHED, null, LocalDate.of(1888, 10, 13), null);
+
+        assertThatThrownBy(() -> service.logTitle(USER_ID, INCEPTION.key(), tooOld))
+                .isInstanceOf(DomainRuleException.class);
+    }
+
+    @Test
     void tomorrowIsAcceptedForUsersAheadOfTheServerClock() {
         WatchEntry tomorrow = new WatchEntry(WatchStatus.WATCHED, null, TODAY.plusDays(1), null);
 
