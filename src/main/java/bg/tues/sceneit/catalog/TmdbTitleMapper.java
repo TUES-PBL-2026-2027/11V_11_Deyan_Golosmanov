@@ -10,6 +10,9 @@ import bg.tues.sceneit.domain.Show;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Turns one TMDB title into a SceneIt {@link Movie} or {@link Show}.
@@ -17,7 +20,10 @@ import java.util.List;
 @Component
 class TmdbTitleMapper {
 
-    private static final int YEAR_LENGTH = 4;
+    private static final Pattern DATE_STARTING_WITH_YEAR = Pattern.compile("(\\d{4})-.*");
+    // The range that the media table accepts.
+    private static final int MIN_YEAR = 1870;
+    private static final int MAX_YEAR = 2100;
 
     private final TmdbGenreNames genreNames;
     private final String imageBaseUrl;
@@ -46,10 +52,12 @@ class TmdbTitleMapper {
     }
 
     private Integer releaseYear(String date) {
-        if (date == null || date.length() < YEAR_LENGTH) {
+        Matcher matcher = DATE_STARTING_WITH_YEAR.matcher(Objects.requireNonNullElse(date, ""));
+        if (!matcher.matches()) {
             return null;
         }
-        return Integer.valueOf(date.substring(0, YEAR_LENGTH));
+        int year = Integer.parseInt(matcher.group(1));
+        return year < MIN_YEAR || year > MAX_YEAR ? null : year;
     }
 
     private String posterUrl(String posterPath) {

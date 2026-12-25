@@ -10,6 +10,8 @@ import bg.tues.sceneit.domain.PublicRating;
 import bg.tues.sceneit.domain.Show;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
@@ -183,6 +185,15 @@ class TmdbMediaCatalogTest {
         Media movie = catalog.find(new MediaKey(99, MediaType.MOVIE)).orElseThrow();
 
         assertThat(movie.describeLength()).isEqualTo("Unknown length");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"????-01-01", "0000-00-00", "1869-12-31", "2101-01-01", "20"})
+    void findTreatsImpossibleReleaseDateAsUnknown(String releaseDate) {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/movie/99"))).andRespond(withSuccess(
+                "{\"id\": 99, \"title\": \"Odd\", \"release_date\": \"%s\"}".formatted(releaseDate), APPLICATION_JSON));
+
+        assertThat(catalog.find(new MediaKey(99, MediaType.MOVIE)).orElseThrow().info().releaseYear()).isNull();
     }
 
     @Test
