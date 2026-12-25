@@ -7,6 +7,7 @@ import bg.tues.sceneit.repository.FriendshipRepository;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -34,38 +35,21 @@ public class JdbcFriendshipRepository implements FriendshipRepository {
             JOIN users requester ON requester.id = f.requester_id
             JOIN users addressee ON addressee.id = f.addressee_id
             """;
-    private static final String SELECT_SAVED_FRIENDSHIP = """
-            SELECT saved.id,
-                   saved.requester_id,
-                   requester.username AS requester_username,
-                   saved.addressee_id,
-                   addressee.username AS addressee_username,
-                   saved.status,
-                   saved.created_at,
-                   saved.responded_at
-            FROM saved
-            JOIN users requester ON requester.id = saved.requester_id
-            JOIN users addressee ON addressee.id = saved.addressee_id
-            """;
     private static final String INSERT_FRIENDSHIP = """
-            WITH saved AS (
-                INSERT INTO friendships (requester_id, addressee_id, status, created_at, responded_at)
-                VALUES (:requesterId, :addresseeId, :status, :createdAt, :respondedAt)
-                RETURNING id, requester_id, addressee_id, status, created_at, responded_at
-            )
-            """ + SELECT_SAVED_FRIENDSHIP;
+            INSERT INTO friendships (requester_id, addressee_id, status, created_at, responded_at)
+            VALUES (:requesterId, :addresseeId, :status, :createdAt, :respondedAt)
+            RETURNING id
+            """;
     private static final String UPDATE_FRIENDSHIP = """
-            WITH saved AS (
-                UPDATE friendships
-                SET requester_id = :requesterId,
-                    addressee_id = :addresseeId,
-                    status = :status,
-                    created_at = :createdAt,
-                    responded_at = :respondedAt
-                WHERE id = :id
-                RETURNING id, requester_id, addressee_id, status, created_at, responded_at
-            )
-            """ + SELECT_SAVED_FRIENDSHIP;
+            UPDATE friendships
+            SET requester_id = :requesterId,
+                addressee_id = :addresseeId,
+                status = :status,
+                created_at = :createdAt,
+                responded_at = :respondedAt
+            WHERE id = :id
+            RETURNING id
+            """;
     private static final String FIND_BY_ID = SELECT_FRIENDSHIPS + """
             WHERE f.id = :id
             """;
@@ -99,11 +83,10 @@ public class JdbcFriendshipRepository implements FriendshipRepository {
     }
 
     @Override
+    @Transactional
     public Friendship save(Friendship friendship) {
-        if (friendship.id() == null) {
-            return insert(friendship);
-        }
-        return update(friendship);
+        long id = friendship.id() == null ? insert(friendship) : update(friendship);
+        return findById(id).orElseThrow();
     }
 
     @Override
@@ -139,16 +122,16 @@ public class JdbcFriendshipRepository implements FriendshipRepository {
                 .update();
     }
 
-    private Friendship insert(Friendship friendship) {
+    private long insert(Friendship friendship) {
         return bindColumns(jdbcClient.sql(INSERT_FRIENDSHIP), friendship)
-                .query(FRIENDSHIP_ROW_MAPPER)
+                .query(Long.class)
                 .single();
     }
 
-    private Friendship update(Friendship friendship) {
+    private long update(Friendship friendship) {
         return bindColumns(jdbcClient.sql(UPDATE_FRIENDSHIP), friendship)
                 .param("id", friendship.id())
-                .query(FRIENDSHIP_ROW_MAPPER)
+                .query(Long.class)
                 .single();
     }
 

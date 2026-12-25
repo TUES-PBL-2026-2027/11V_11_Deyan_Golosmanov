@@ -45,12 +45,8 @@ public class FriendshipService {
     @Transactional
     public Friendship sendRequest(UserProfile requester, String targetUsername) {
         Objects.requireNonNull(requester, "requester");
-        String normalizedUsername = requireUsername(targetUsername);
-        // Checked before looking up or creating the domain object so a self-request returns 409 instead of 400.
-        if (requester.username().equals(normalizedUsername)) {
-            throw new ConflictException(SELF_REQUEST_MESSAGE);
-        }
-        UserProfile addressee = findUserByUsername(normalizedUsername);
+        UserProfile addressee = findUserByUsername(requireUsername(targetUsername));
+        // The domain rejects this as well, but as invalid input (400); for the API it is a conflict (409).
         if (requester.id() == addressee.id()) {
             throw new ConflictException(SELF_REQUEST_MESSAGE);
         }
