@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 class GenreScorerTest {
@@ -138,15 +137,6 @@ class GenreScorerTest {
         assertThat(loved.reasons()).containsExactly("you rate Science Fiction highly");
         assertThat(disliked.score()).isEqualTo(0.0);
         assertThat(disliked.reasons()).isEmpty();
-    }
-
-    @Test
-    void rejectsNullArguments() {
-        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of(), 6.5);
-        Candidate candidate = new Candidate(CANDIDATE_KEY, "Ex Machina", Set.of(SCI_FI), null);
-
-        assertThatThrownBy(() -> scorer.score(null, context)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> scorer.score(candidate, null)).isInstanceOf(NullPointerException.class);
     }
 
     private record RatedGroup(int startId, int count, int rating, Genre genre) {

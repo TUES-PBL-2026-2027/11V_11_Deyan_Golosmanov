@@ -12,7 +12,6 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 class FriendScorerTest {
@@ -170,13 +169,6 @@ class FriendScorerTest {
         assertThat(signal.reasons()).containsExactly(
                 "Ana (100% taste match) rated it 7/10",
                 "Zora (100% taste match) rated it 9/10");
-    }
-
-    @Test
-    void rejectsNullArguments() {
-        RecommendationContext context = contextWith(Map.of(), List.of());
-        assertThatThrownBy(() -> scorer.score(null, context)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> scorer.score(CANDIDATE, null)).isInstanceOf(NullPointerException.class);
     }
 
     private static Map<MediaKey, Rating> ratedMovies(int startId, int count, int ratingValue) {

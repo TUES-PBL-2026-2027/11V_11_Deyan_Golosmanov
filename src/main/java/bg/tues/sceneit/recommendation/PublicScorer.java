@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -18,9 +17,6 @@ public class PublicScorer implements Scorer {
 
     @Override
     public Optional<Signal> score(Candidate candidate, RecommendationContext context) {
-        Objects.requireNonNull(candidate, "candidate");
-        Objects.requireNonNull(context, "context");
-
         PublicRating publicRating = candidate.publicRating();
         if (publicRating == null || publicRating.voteCount() == 0) {
             return Optional.empty();

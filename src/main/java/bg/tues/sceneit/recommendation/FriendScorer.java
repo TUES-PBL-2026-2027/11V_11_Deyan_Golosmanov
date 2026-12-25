@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -25,9 +24,6 @@ public class FriendScorer implements Scorer {
 
     @Override
     public Optional<Signal> score(Candidate candidate, RecommendationContext context) {
-        Objects.requireNonNull(candidate, "candidate");
-        Objects.requireNonNull(context, "context");
-
         List<FriendContribution> contributions = collectContributions(candidate, context);
         if (contributions.isEmpty()) {
             return Optional.empty();

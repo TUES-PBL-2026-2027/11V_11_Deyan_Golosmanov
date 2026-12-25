@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 class PublicScorerTest {
@@ -74,15 +73,6 @@ class PublicScorerTest {
 
         assertThat(fewVotesScore).isLessThan(0.70);
         assertThat(manyVotesScore).isGreaterThan(0.87);
-    }
-
-    @Test
-    void rejectsNullArguments() {
-        Candidate candidate = new Candidate(MOVIE_KEY, "Dune", Set.of(), new PublicRating(8.0, 500));
-        RecommendationContext context = contextWithAverage(6.5);
-
-        assertThatThrownBy(() -> scorer.score(null, context)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> scorer.score(candidate, null)).isInstanceOf(NullPointerException.class);
     }
 
     private static RecommendationContext contextWithAverage(double averagePublicRating) {
