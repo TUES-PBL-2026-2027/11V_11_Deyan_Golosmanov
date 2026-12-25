@@ -37,20 +37,18 @@ class RecommendationTypesTest {
     }
 
     @Test
-    void candidateRejectsNullOrBlankRequiredFields() {
+    void candidateRejectsNullRequiredFields() {
         PublicRating rating = new PublicRating(8.7, 1000);
         assertThatThrownBy(() -> new Candidate(null, "The Matrix", Set.of(), rating))
                 .isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> new Candidate(MOVIE_KEY, null, Set.of(), rating))
                 .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new Candidate(MOVIE_KEY, "   ", Set.of(), rating))
-                .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new Candidate(MOVIE_KEY, "The Matrix", null, rating))
                 .isInstanceOf(NullPointerException.class);
     }
 
     @Test
-    void friendRatingsMakesDefensiveCopyAndRejectsInvalidInput() {
+    void friendRatingsMakesDefensiveCopyAndRejectsNullFields() {
         Map<MediaKey, Rating> mutableRatings = new HashMap<>();
         mutableRatings.put(MOVIE_KEY, new Rating(9));
         FriendRatings friend = new FriendRatings("Ivan", mutableRatings);
@@ -62,8 +60,6 @@ class RecommendationTypesTest {
 
         assertThatThrownBy(() -> new FriendRatings(null, Map.of()))
                 .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new FriendRatings(" ", Map.of()))
-                .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new FriendRatings("Ivan", null))
                 .isInstanceOf(NullPointerException.class);
     }

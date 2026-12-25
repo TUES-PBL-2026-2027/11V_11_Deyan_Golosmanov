@@ -13,9 +13,6 @@ public record Recommendation(MediaKey key, String title, double score, List<Stri
     public Recommendation {
         Objects.requireNonNull(key, "key");
         Objects.requireNonNull(title, "title");
-        if (title.isBlank()) {
-            throw new IllegalArgumentException("title must not be blank");
-        }
         if (!Double.isFinite(score)
                 || score < ScoringConstants.MIN_SCORE
                 || score > ScoringConstants.MAX_SCORE) {

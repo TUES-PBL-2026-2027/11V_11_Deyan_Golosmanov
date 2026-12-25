@@ -20,9 +20,6 @@ public record Candidate(MediaKey key, String title, Set<Genre> genres, PublicRat
     public Candidate {
         Objects.requireNonNull(key, "key");
         Objects.requireNonNull(title, "title");
-        if (title.isBlank()) {
-            throw new IllegalArgumentException("title must not be blank");
-        }
         Objects.requireNonNull(genres, "genres");
         genres = Set.copyOf(genres);
     }

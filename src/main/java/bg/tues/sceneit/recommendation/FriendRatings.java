@@ -13,9 +13,6 @@ public record FriendRatings(String username, Map<MediaKey, Rating> ratings) {
 
     public FriendRatings {
         Objects.requireNonNull(username, "username");
-        if (username.isBlank()) {
-            throw new IllegalArgumentException("username must not be blank");
-        }
         Objects.requireNonNull(ratings, "ratings");
         ratings = Map.copyOf(ratings);
     }
