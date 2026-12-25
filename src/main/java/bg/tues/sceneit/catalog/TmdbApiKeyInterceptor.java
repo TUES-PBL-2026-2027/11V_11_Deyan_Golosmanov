@@ -28,7 +28,8 @@ class TmdbApiKeyInterceptor implements ClientHttpRequestInterceptor {
             throws IOException {
         URI uriWithKey = UriComponentsBuilder.fromUri(request.getURI())
                 .queryParam(API_KEY_PARAMETER, apiKey)
-                .build()
+                // true: the address is already encoded, and encoding it again would turn "%20" into "%2520"
+                .build(true)
                 .toUri();
         HttpRequest requestWithKey = new HttpRequestWrapper(request) {
             @Override

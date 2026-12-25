@@ -11,6 +11,7 @@ import bg.tues.sceneit.domain.Show;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -127,6 +128,36 @@ class TmdbMediaCatalogTest {
         catalog.search("inception");
 
         tmdb.verify();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"star wars,star%20wars", "100% wolf,100%25%20wolf", "{x},%7Bx%7D", "C++,C%2B%2B", "a&b=c,a%26b%3Dc",
+            "Амели,%D0%90%D0%BC%D0%B5%D0%BB%D0%B8"})
+    void searchEncodesQueryExactlyOnce(String query, String encodedQuery) {
+        tmdb.expect(request -> assertThat(request.getURI().getRawQuery())
+                        .contains("query=" + encodedQuery + "&"))
+                .andRespond(withSuccess("{\"results\": []}", APPLICATION_JSON));
+
+        assertThat(catalog.search(query)).isEmpty();
+        tmdb.verify();
+    }
+
+    @Test
+    void searchSkipsTitlesWithoutName() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/search/multi"))).andRespond(withSuccess("""
+                {"results": [{"id": 1, "media_type": "movie", "title": null},
+                             {"id": 2, "media_type": "movie", "title": "Named"}]}
+                """, APPLICATION_JSON));
+
+        assertThat(catalog.search("named")).extracting(media -> media.info().title()).containsExactly("Named");
+    }
+
+    @Test
+    void findTreatsPublicRatingOutOfRangeAsUnknown() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/movie/99"))).andRespond(withSuccess(
+                "{\"id\": 99, \"title\": \"Odd\", \"vote_average\": 10.5, \"vote_count\": 3}", APPLICATION_JSON));
+
+        assertThat(catalog.find(new MediaKey(99, MediaType.MOVIE)).orElseThrow().info().publicRating()).isNull();
     }
 
     @Test

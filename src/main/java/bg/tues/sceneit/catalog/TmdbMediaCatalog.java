@@ -40,9 +40,10 @@ public class TmdbMediaCatalog implements MediaCatalog {
         try {
             TmdbTitleList titles = restClient.get()
                     .uri(uri -> uri.path(SEARCH_PATH)
-                            .queryParam("query", query)
+                            // a placeholder, so that signs such as { or + in the text are encoded as text
+                            .queryParam("query", "{query}")
                             .queryParam("include_adult", false)
-                            .build())
+                            .build(query))
                     .retrieve()
                     .body(TmdbTitleList.class);
             return Objects.requireNonNull(titles).results().stream()
@@ -61,7 +62,7 @@ public class TmdbMediaCatalog implements MediaCatalog {
                     .uri(DETAILS_PATH, tmdbName(key.type()), key.tmdbId())
                     .retrieve()
                     .body(TmdbTitle.class);
-            return Optional.of(titleMapper.toMedia(Objects.requireNonNull(title), key.type()));
+            return titleMapper.toMedia(Objects.requireNonNull(title), key.type());
         } catch (HttpClientErrorException.NotFound titleDoesNotExist) {
             return Optional.empty();
         } catch (RestClientException exception) {
@@ -86,6 +87,7 @@ public class TmdbMediaCatalog implements MediaCatalog {
             TmdbTitleList titles = restClient.get().uri(path, pathVariables).retrieve().body(TmdbTitleList.class);
             return Objects.requireNonNull(titles).results().stream()
                     .map(title -> titleMapper.toMedia(title, type))
+                    .flatMap(Optional::stream)
                     .toList();
         } catch (RestClientException exception) {
             throw new CatalogUnavailableException(exception);
@@ -95,8 +97,8 @@ public class TmdbMediaCatalog implements MediaCatalog {
     // Search also returns people, which cannot be logged, so anything that is not a movie or show is skipped.
     private Optional<Media> toMediaIfLoggable(TmdbTitle title) {
         return switch (Objects.requireNonNullElse(title.mediaType(), "")) {
-            case TMDB_MOVIE -> Optional.of(titleMapper.toMedia(title, MediaType.MOVIE));
-            case TMDB_SHOW -> Optional.of(titleMapper.toMedia(title, MediaType.SHOW));
+            case TMDB_MOVIE -> titleMapper.toMedia(title, MediaType.MOVIE);
+            case TMDB_SHOW -> titleMapper.toMedia(title, MediaType.SHOW);
             default -> Optional.empty();
         };
     }

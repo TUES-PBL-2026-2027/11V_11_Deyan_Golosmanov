@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,13 +34,20 @@ class TmdbTitleMapper {
         this.imageBaseUrl = properties.imageBaseUrl();
     }
 
-    Media toMedia(TmdbTitle title, MediaType type) {
-        return switch (type) {
-            case MOVIE -> new Movie(null, title.id(), info(title, title.title(), title.releaseDate()),
+    /**
+     * Returns empty for a title without a name, because users could not recognise it.
+     */
+    Optional<Media> toMedia(TmdbTitle title, MediaType type) {
+        String displayTitle = type == MediaType.MOVIE ? title.title() : title.name();
+        if (displayTitle == null) {
+            return Optional.empty();
+        }
+        return Optional.of(switch (type) {
+            case MOVIE -> new Movie(null, title.id(), info(title, displayTitle, title.releaseDate()),
                     positiveOrNull(title.runtime()));
-            case SHOW -> new Show(null, title.id(), info(title, title.name(), title.firstAirDate()),
+            case SHOW -> new Show(null, title.id(), info(title, displayTitle, title.firstAirDate()),
                     positiveOrNull(title.numberOfSeasons()));
-        };
+        });
     }
 
     private MediaInfo info(TmdbTitle title, String displayTitle, String releaseDate) {
@@ -72,7 +80,8 @@ class TmdbTitleMapper {
     }
 
     private PublicRating publicRating(TmdbTitle title) {
-        if (title.voteAverage() == null || title.voteCount() == null) {
+        if (title.voteAverage() == null || title.voteCount() == null
+                || !PublicRating.isValid(title.voteAverage(), title.voteCount())) {
             return null;
         }
         return new PublicRating(title.voteAverage(), title.voteCount());
