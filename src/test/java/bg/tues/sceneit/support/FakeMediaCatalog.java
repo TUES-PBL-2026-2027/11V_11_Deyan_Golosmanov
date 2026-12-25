@@ -1,12 +1,15 @@
 package bg.tues.sceneit.support;
 
+import bg.tues.sceneit.catalog.CatalogUnavailableException;
 import bg.tues.sceneit.catalog.MediaCatalog;
 import bg.tues.sceneit.domain.Media;
 import bg.tues.sceneit.domain.MediaKey;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -15,6 +18,9 @@ import java.util.Optional;
 public class FakeMediaCatalog implements MediaCatalog {
 
     private final List<Media> titles;
+    private final Map<MediaKey, List<Media>> similarTitles = new HashMap<>();
+    private List<Media> popularTitles = List.of();
+    private boolean down;
     private final List<String> receivedQueries = new ArrayList<>();
     private final List<MediaKey> requestedKeys = new ArrayList<>();
 
@@ -35,6 +41,37 @@ public class FakeMediaCatalog implements MediaCatalog {
     public Optional<Media> find(MediaKey key) {
         requestedKeys.add(key);
         return titles.stream().filter(media -> media.key().equals(key)).findFirst();
+    }
+
+    @Override
+    public List<Media> findSimilar(MediaKey key) {
+        failIfDown();
+        requestedKeys.add(key);
+        return similarTitles.getOrDefault(key, List.of());
+    }
+
+    @Override
+    public List<Media> findPopular() {
+        failIfDown();
+        return popularTitles;
+    }
+
+    public void setSimilar(MediaKey key, Media... titles) {
+        similarTitles.put(key, List.of(titles));
+    }
+
+    public void setPopular(Media... titles) {
+        popularTitles = List.of(titles);
+    }
+
+    public void goDown() {
+        down = true;
+    }
+
+    private void failIfDown() {
+        if (down) {
+            throw new CatalogUnavailableException(new IllegalStateException("The fake catalog is down"));
+        }
     }
 
     public List<String> receivedQueries() {

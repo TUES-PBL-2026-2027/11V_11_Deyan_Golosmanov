@@ -22,4 +22,14 @@ public interface MediaCatalog {
      * Loads one title with its length, or returns empty if the catalog does not know it.
      */
     Optional<Media> find(MediaKey key);
+
+    /**
+     * Titles that people who liked the given one also like.
+     */
+    List<Media> findSimilar(MediaKey key);
+
+    /**
+     * Movies and shows that are popular right now.
+     */
+    List<Media> findPopular();
 }

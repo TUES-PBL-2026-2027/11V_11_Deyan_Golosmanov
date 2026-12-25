@@ -8,6 +8,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -21,6 +22,8 @@ public class TmdbMediaCatalog implements MediaCatalog {
 
     private static final String SEARCH_PATH = "/search/multi";
     private static final String DETAILS_PATH = "/{type}/{id}";
+    private static final String RECOMMENDATIONS_PATH = "/{type}/{id}/recommendations";
+    private static final String POPULAR_PATH = "/{type}/popular";
     private static final String TMDB_MOVIE = "movie";
     private static final String TMDB_SHOW = "tv";
 
@@ -61,6 +64,29 @@ public class TmdbMediaCatalog implements MediaCatalog {
             return Optional.of(titleMapper.toMedia(Objects.requireNonNull(title), key.type()));
         } catch (HttpClientErrorException.NotFound titleDoesNotExist) {
             return Optional.empty();
+        } catch (RestClientException exception) {
+            throw new CatalogUnavailableException(exception);
+        }
+    }
+
+    @Override
+    public List<Media> findSimilar(MediaKey key) {
+        return findTitles(key.type(), RECOMMENDATIONS_PATH, tmdbName(key.type()), key.tmdbId());
+    }
+
+    @Override
+    public List<Media> findPopular() {
+        return Arrays.stream(MediaType.values())
+                .flatMap(type -> findTitles(type, POPULAR_PATH, tmdbName(type)).stream())
+                .toList();
+    }
+
+    private List<Media> findTitles(MediaType type, String path, Object... pathVariables) {
+        try {
+            TmdbTitleList titles = restClient.get().uri(path, pathVariables).retrieve().body(TmdbTitleList.class);
+            return Objects.requireNonNull(titles).results().stream()
+                    .map(title -> titleMapper.toMedia(title, type))
+                    .toList();
         } catch (RestClientException exception) {
             throw new CatalogUnavailableException(exception);
         }

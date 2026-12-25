@@ -201,6 +201,40 @@ class TmdbMediaCatalogTest {
                 .isInstanceOf(CatalogUnavailableException.class);
     }
 
+    @Test
+    void findSimilarReturnsTitlesOfTheSameType() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/tv/1396/recommendations")))
+                .andRespond(withSuccess("""
+                        {"results": [{"id": 60059, "name": "Better Call Saul", "genre_ids": [18],
+                                      "vote_average": 8.7, "vote_count": 7220}]}
+                        """, APPLICATION_JSON));
+        expectGenreLists();
+
+        List<Media> similar = catalog.findSimilar(new MediaKey(1396, MediaType.SHOW));
+
+        assertThat(similar).usingRecursiveFieldByFieldElementComparator().containsExactly(new Show(null, 60059,
+                new MediaInfo("Better Call Saul", null, null, List.of(DRAMA), new PublicRating(8.7, 7220)), null));
+    }
+
+    @Test
+    void findPopularReturnsMoviesAndShows() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/movie/popular")))
+                .andRespond(withSuccess("{\"results\": [{\"id\": 1, \"title\": \"A movie\"}]}", APPLICATION_JSON));
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/tv/popular")))
+                .andRespond(withSuccess("{\"results\": [{\"id\": 1, \"name\": \"A show\"}]}", APPLICATION_JSON));
+
+        assertThat(catalog.findPopular()).extracting(Media::key)
+                .containsExactly(new MediaKey(1, MediaType.MOVIE), new MediaKey(1, MediaType.SHOW));
+    }
+
+    @Test
+    void findPopularThrowsCatalogUnavailableWhenTmdbFails() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/movie/popular")))
+                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+
+        assertThatThrownBy(() -> catalog.findPopular()).isInstanceOf(CatalogUnavailableException.class);
+    }
+
     private void expectGenreLists() {
         tmdb.expect(requestTo(startsWith(BASE_URL + "/genre/movie/list")))
                 .andRespond(withSuccess(MOVIE_GENRES, APPLICATION_JSON));
