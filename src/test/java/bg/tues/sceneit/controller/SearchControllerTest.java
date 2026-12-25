@@ -1,8 +1,10 @@
 package bg.tues.sceneit.controller;
 
 import bg.tues.sceneit.catalog.CatalogUnavailableException;
-import bg.tues.sceneit.domain.MediaSummary;
-import bg.tues.sceneit.domain.MediaType;
+import bg.tues.sceneit.domain.Genre;
+import bg.tues.sceneit.domain.Media;
+import bg.tues.sceneit.domain.MediaInfo;
+import bg.tues.sceneit.domain.Movie;
 import bg.tues.sceneit.domain.User;
 import bg.tues.sceneit.security.AuthenticatedUser;
 import bg.tues.sceneit.security.JsonAuthenticationEntryPoint;
@@ -34,8 +36,8 @@ class SearchControllerTest {
     private static final String SEARCH_URL = "/api/search";
     private static final AuthenticatedUser DEYAN = new AuthenticatedUser(
             new User(1L, "deyan", "deyan@example.com", "stored-hash", Instant.parse("2026-12-21T10:00:00Z")));
-    private static final MediaSummary INCEPTION = new MediaSummary(
-            27205, MediaType.MOVIE, "Inception", 2010, "https://images.test/inception.jpg", List.of("Action"));
+    private static final Media INCEPTION = new Movie(null, 27205, new MediaInfo(
+            "Inception", 2010, "https://images.test/inception.jpg", List.of(new Genre(28, "Action")), null), null);
 
     @Autowired
     private MockMvc mockMvc;

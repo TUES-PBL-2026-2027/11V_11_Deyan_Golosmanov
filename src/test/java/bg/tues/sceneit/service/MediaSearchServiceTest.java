@@ -1,8 +1,8 @@
 package bg.tues.sceneit.service;
 
-import bg.tues.sceneit.domain.MediaSummary;
-import bg.tues.sceneit.domain.MediaType;
+import bg.tues.sceneit.domain.Media;
 import bg.tues.sceneit.support.FakeMediaCatalog;
+import bg.tues.sceneit.support.TestMedia;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -13,10 +13,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MediaSearchServiceTest {
 
-    private static final MediaSummary INCEPTION =
-            new MediaSummary(27205, MediaType.MOVIE, "Inception", 2010, null, List.of("Action"));
-    private static final MediaSummary BREAKING_BAD =
-            new MediaSummary(1396, MediaType.SHOW, "Breaking Bad", 2008, null, List.of("Drama"));
+    private static final Media INCEPTION = TestMedia.movie(27205, "Inception");
+    private static final Media BREAKING_BAD = TestMedia.show(1396, "Breaking Bad");
 
     private FakeMediaCatalog catalog;
     private MediaSearchService service;

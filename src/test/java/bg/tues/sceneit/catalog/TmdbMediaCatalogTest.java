@@ -1,7 +1,13 @@
 package bg.tues.sceneit.catalog;
 
-import bg.tues.sceneit.domain.MediaSummary;
+import bg.tues.sceneit.domain.Genre;
+import bg.tues.sceneit.domain.Media;
+import bg.tues.sceneit.domain.MediaInfo;
+import bg.tues.sceneit.domain.MediaKey;
 import bg.tues.sceneit.domain.MediaType;
+import bg.tues.sceneit.domain.Movie;
+import bg.tues.sceneit.domain.PublicRating;
+import bg.tues.sceneit.domain.Show;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -37,13 +43,27 @@ class TmdbMediaCatalogTest {
     private static final String SEARCH_RESULTS = """
             {"results": [
               {"id": 27205, "media_type": "movie", "title": "Inception", "release_date": "2010-07-15",
-               "poster_path": "/inception.jpg", "genre_ids": [28, 878]},
+               "poster_path": "/inception.jpg", "genre_ids": [28, 878],
+               "vote_average": 8.4, "vote_count": 41000},
               {"id": 1396, "media_type": "tv", "name": "Breaking Bad", "first_air_date": "2008-01-20",
                "poster_path": "/bb.jpg", "genre_ids": [18]},
               {"id": 6193, "media_type": "person", "name": "Leonardo DiCaprio"},
               {"id": 99, "media_type": "movie", "title": "Unreleased", "release_date": "", "poster_path": null}
             ]}
             """;
+
+    private static final String INCEPTION_DETAILS = """
+            {"id": 27205, "title": "Inception", "release_date": "2010-07-15", "poster_path": "/inception.jpg",
+             "genres": [{"id": 28, "name": "Action"}], "vote_average": 8.4, "vote_count": 41000, "runtime": 148}
+            """;
+    private static final String BREAKING_BAD_DETAILS = """
+            {"id": 1396, "name": "Breaking Bad", "first_air_date": "2008-01-20", "poster_path": "/bb.jpg",
+             "genres": [{"id": 18, "name": "Drama"}], "vote_average": 9.0, "vote_count": 19000,
+             "number_of_seasons": 5}
+            """;
+    private static final Genre ACTION = new Genre(28, "Action");
+    private static final Genre SCIENCE_FICTION = new Genre(878, "Science Fiction");
+    private static final Genre DRAMA = new Genre(18, "Drama");
 
     private MockRestServiceServer tmdb;
     private TmdbMediaCatalog catalog;
@@ -54,21 +74,24 @@ class TmdbMediaCatalogTest {
                 .baseUrl(BASE_URL)
                 .requestInterceptor(new TmdbApiKeyInterceptor(API_KEY));
         tmdb = MockRestServiceServer.bindTo(builder).build();
-        catalog = new TmdbMediaCatalog(builder.build(), new TmdbProperties(API_KEY, BASE_URL, IMAGE_BASE_URL));
+        RestClient restClient = builder.build();
+        TmdbTitleMapper titleMapper = new TmdbTitleMapper(
+                new TmdbGenreNames(restClient), new TmdbProperties(API_KEY, BASE_URL, IMAGE_BASE_URL));
+        catalog = new TmdbMediaCatalog(restClient, titleMapper);
     }
 
     @Test
-    void searchTurnsTmdbMoviesAndShowsIntoSummaries() {
+    void searchTurnsTmdbResultsIntoMoviesAndShows() {
         expectSearch();
         expectGenreLists();
 
-        List<MediaSummary> results = catalog.search("inception");
+        List<Media> results = catalog.search("inception");
 
-        assertThat(results).first().isEqualTo(new MediaSummary(
-                27205, MediaType.MOVIE, "Inception", 2010, IMAGE_BASE_URL + "/inception.jpg",
-                List.of("Action", "Science Fiction")));
-        assertThat(results.get(1)).isEqualTo(new MediaSummary(
-                1396, MediaType.SHOW, "Breaking Bad", 2008, IMAGE_BASE_URL + "/bb.jpg", List.of("Drama")));
+        assertThat(results.get(0)).usingRecursiveComparison().isEqualTo(new Movie(null, 27205, new MediaInfo(
+                "Inception", 2010, IMAGE_BASE_URL + "/inception.jpg", List.of(ACTION, SCIENCE_FICTION),
+                new PublicRating(8.4, 41000)), null));
+        assertThat(results.get(1)).usingRecursiveComparison().isEqualTo(new Show(null, 1396, new MediaInfo(
+                "Breaking Bad", 2008, IMAGE_BASE_URL + "/bb.jpg", List.of(DRAMA), null), null));
     }
 
     @Test
@@ -76,7 +99,7 @@ class TmdbMediaCatalogTest {
         expectSearch();
         expectGenreLists();
 
-        assertThat(catalog.search("inception")).extracting(MediaSummary::title).doesNotContain("Leonardo DiCaprio");
+        assertThat(catalog.search("inception")).extracting(media -> media.info().title()).doesNotContain("Leonardo DiCaprio");
     }
 
     @Test
@@ -84,7 +107,7 @@ class TmdbMediaCatalogTest {
         expectSearch();
         expectGenreLists();
 
-        MediaSummary unreleased = catalog.search("inception").getLast();
+        MediaInfo unreleased = catalog.search("inception").getLast().info();
 
         assertThat(unreleased.releaseYear()).isNull();
         assertThat(unreleased.posterUrl()).isNull();
@@ -129,6 +152,53 @@ class TmdbMediaCatalogTest {
                 .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
 
         assertThatThrownBy(() -> catalog.search("inception")).isInstanceOf(CatalogUnavailableException.class);
+    }
+
+    @Test
+    void findLoadsMovieWithRuntime() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/movie/27205")))
+                .andRespond(withSuccess(INCEPTION_DETAILS, APPLICATION_JSON));
+
+        assertThat(catalog.find(new MediaKey(27205, MediaType.MOVIE)).orElseThrow())
+                .usingRecursiveComparison()
+                .isEqualTo(new Movie(null, 27205, new MediaInfo("Inception", 2010,
+                        IMAGE_BASE_URL + "/inception.jpg", List.of(ACTION), new PublicRating(8.4, 41000)), 148));
+    }
+
+    @Test
+    void findLoadsShowWithSeasonCount() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/tv/1396")))
+                .andRespond(withSuccess(BREAKING_BAD_DETAILS, APPLICATION_JSON));
+
+        Media show = catalog.find(new MediaKey(1396, MediaType.SHOW)).orElseThrow();
+
+        assertThat(show.describeLength()).isEqualTo("5 seasons");
+    }
+
+    @Test
+    void findTreatsZeroRuntimeAsUnknown() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/movie/99")))
+                .andRespond(withSuccess("{\"id\": 99, \"title\": \"Unreleased\", \"runtime\": 0}", APPLICATION_JSON));
+
+        Media movie = catalog.find(new MediaKey(99, MediaType.MOVIE)).orElseThrow();
+
+        assertThat(movie.describeLength()).isEqualTo("Unknown length");
+    }
+
+    @Test
+    void findReturnsEmptyWhenTmdbDoesNotKnowTitle() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/movie/1"))).andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+        assertThat(catalog.find(new MediaKey(1, MediaType.MOVIE))).isEmpty();
+    }
+
+    @Test
+    void findThrowsCatalogUnavailableWhenTmdbFails() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/movie/1")))
+                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+
+        assertThatThrownBy(() -> catalog.find(new MediaKey(1, MediaType.MOVIE)))
+                .isInstanceOf(CatalogUnavailableException.class);
     }
 
     private void expectGenreLists() {

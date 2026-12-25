@@ -1,7 +1,7 @@
 package bg.tues.sceneit.service;
 
 import bg.tues.sceneit.catalog.MediaCatalog;
-import bg.tues.sceneit.domain.MediaSummary;
+import bg.tues.sceneit.domain.Media;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,7 +26,7 @@ public class MediaSearchService {
     /**
      * @throws InvalidSearchQueryException if the query is too short or too long after trimming
      */
-    public List<MediaSummary> search(String query) {
+    public List<Media> search(String query) {
         String trimmedQuery = Objects.requireNonNullElse(query, "").strip();
         if (trimmedQuery.length() < QUERY_MIN_LENGTH || trimmedQuery.length() > QUERY_MAX_LENGTH) {
             throw new InvalidSearchQueryException(
