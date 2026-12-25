@@ -29,32 +29,12 @@ public class FriendScorer implements Scorer {
             return Optional.empty();
         }
 
-        double totalTrust = 0.0;
-        double weightedRatingSum = 0.0;
-        for (FriendContribution contribution : contributions) {
-            double trust = contribution.match().trust();
-            totalTrust += trust;
-            weightedRatingSum += trust * contribution.rating().value();
-        }
+        double totalTrust = sumTrust(contributions);
+        double friendRating = weightedRating(contributions, totalTrust);
+        double normalizedScore = normalizeRating(friendRating);
+        double weight = trustWeight(totalTrust);
 
-        if (totalTrust <= 0.0) {
-            return Optional.empty();
-        }
-
-        double friendRating = weightedRatingSum / totalTrust;
-        double normalizedScore = Math.clamp(
-                (friendRating - Rating.MIN) / ScoringConstants.RATING_SPAN,
-                ScoringConstants.MIN_SCORE,
-                ScoringConstants.MAX_SCORE);
-        double weight = ScoringConstants.FRIEND_MAX_WEIGHT
-                * totalTrust / (totalTrust + ScoringConstants.FRIEND_WEIGHT_PRIOR);
-
-        contributions.sort(BY_TRUST_DESCENDING);
-        List<String> reasons = contributions.stream()
-                .map(this::formatReason)
-                .toList();
-
-        return Optional.of(new Signal(normalizedScore, weight, reasons));
+        return Optional.of(new Signal(normalizedScore, weight, buildReasons(contributions)));
     }
 
     TasteMatch measureTasteMatch(Map<MediaKey, Rating> userRatings, Map<MediaKey, Rating> friendRatings) {
@@ -92,6 +72,41 @@ public class FriendScorer implements Scorer {
             }
         }
         return contributions;
+    }
+
+    private double sumTrust(List<FriendContribution> contributions) {
+        double total = 0.0;
+        for (FriendContribution contribution : contributions) {
+            total += contribution.match().trust();
+        }
+        return total;
+    }
+
+    private double weightedRating(List<FriendContribution> contributions, double totalTrust) {
+        double weightedSum = 0.0;
+        for (FriendContribution contribution : contributions) {
+            weightedSum += contribution.match().trust() * contribution.rating().value();
+        }
+        return weightedSum / totalTrust;
+    }
+
+    private double normalizeRating(double friendRating) {
+        return Math.clamp(
+                (friendRating - Rating.MIN) / ScoringConstants.RATING_SPAN,
+                ScoringConstants.MIN_SCORE,
+                ScoringConstants.MAX_SCORE);
+    }
+
+    private double trustWeight(double totalTrust) {
+        return ScoringConstants.FRIEND_MAX_WEIGHT
+                * totalTrust / (totalTrust + ScoringConstants.FRIEND_WEIGHT_PRIOR);
+    }
+
+    private List<String> buildReasons(List<FriendContribution> contributions) {
+        return contributions.stream()
+                .sorted(BY_TRUST_DESCENDING)
+                .map(this::formatReason)
+                .toList();
     }
 
     private String formatReason(FriendContribution contribution) {
