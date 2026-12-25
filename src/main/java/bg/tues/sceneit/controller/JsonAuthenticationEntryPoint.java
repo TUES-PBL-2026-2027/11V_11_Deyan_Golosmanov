@@ -1,6 +1,5 @@
-package bg.tues.sceneit.security;
+package bg.tues.sceneit.controller;
 
-import bg.tues.sceneit.controller.ApiError;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

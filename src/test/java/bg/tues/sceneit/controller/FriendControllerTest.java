@@ -6,7 +6,6 @@ import bg.tues.sceneit.domain.FriendshipStatus;
 import bg.tues.sceneit.domain.User;
 import bg.tues.sceneit.domain.UserProfile;
 import bg.tues.sceneit.security.AuthenticatedUser;
-import bg.tues.sceneit.security.JsonAuthenticationEntryPoint;
 import bg.tues.sceneit.security.SecurityConfig;
 import bg.tues.sceneit.service.ConflictException;
 import bg.tues.sceneit.service.FriendshipService;

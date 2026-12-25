@@ -2,7 +2,6 @@ package bg.tues.sceneit.controller;
 
 import bg.tues.sceneit.domain.User;
 import bg.tues.sceneit.security.AuthenticatedUser;
-import bg.tues.sceneit.security.JsonAuthenticationEntryPoint;
 import bg.tues.sceneit.security.SecurityConfig;
 import bg.tues.sceneit.service.InvalidRegistrationException;
 import bg.tues.sceneit.service.UserRegistrationService;
@@ -11,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -91,6 +91,16 @@ class UserControllerTest {
         mockMvc.perform(post(USERS_URL).contentType(MediaType.APPLICATION_JSON).content("not json"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    void registerReturnsConflictWhenDatabaseRejectsSimultaneousDuplicate() throws Exception {
+        when(registrationService.register(any(), any(), any()))
+                .thenThrow(new DuplicateKeyException("uq_users_username_lower"));
+
+        mockMvc.perform(post(USERS_URL).contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("This already exists"));
     }
 
     @Test

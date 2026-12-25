@@ -2,7 +2,6 @@ package bg.tues.sceneit.controller;
 
 import bg.tues.sceneit.domain.User;
 import bg.tues.sceneit.security.AuthenticatedUser;
-import bg.tues.sceneit.security.JsonAuthenticationEntryPoint;
 import bg.tues.sceneit.security.SecurityConfig;
 import bg.tues.sceneit.security.SessionAuthenticator;
 import org.junit.jupiter.api.Test;
@@ -11,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -21,7 +21,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -63,6 +65,26 @@ class AuthControllerTest {
         mockMvc.perform(post(LOGIN_URL).contentType(MediaType.APPLICATION_JSON).content(LOGIN_BODY))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error").value("Invalid username or password"));
+    }
+
+    @Test
+    void loginReportsServerErrorInsteadOfWrongPasswordWhenStorageFails() throws Exception {
+        when(sessionAuthenticator.login(any(), any(), any(), any()))
+                .thenThrow(new InternalAuthenticationServiceException("connection lost"));
+
+        mockMvc.perform(post(LOGIN_URL).contentType(MediaType.APPLICATION_JSON).content(LOGIN_BODY))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.error").value("Something went wrong on our side"));
+    }
+
+    @Test
+    void wrongMethodAndUnknownPathUseTheSameErrorFormat() throws Exception {
+        mockMvc.perform(put(LOGIN_URL).with(user(DEYAN)))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.error").value("Method Not Allowed"));
+        mockMvc.perform(get("/api/unknown").with(user(DEYAN)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Not Found"));
     }
 
     @Test

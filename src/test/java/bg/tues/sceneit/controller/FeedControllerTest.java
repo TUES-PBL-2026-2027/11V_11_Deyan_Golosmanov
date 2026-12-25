@@ -11,7 +11,6 @@ import bg.tues.sceneit.domain.WatchEntry;
 import bg.tues.sceneit.domain.WatchLog;
 import bg.tues.sceneit.domain.WatchStatus;
 import bg.tues.sceneit.security.AuthenticatedUser;
-import bg.tues.sceneit.security.JsonAuthenticationEntryPoint;
 import bg.tues.sceneit.security.SecurityConfig;
 import bg.tues.sceneit.service.FeedService;
 import bg.tues.sceneit.service.NotFoundException;

@@ -10,9 +10,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -32,6 +35,7 @@ public class ApiExceptionHandler {
     private static final String MISSING_PARAMETER = "Missing request parameter: ";
     private static final String INVALID_PARAMETER = "Invalid value for: ";
     private static final String ALREADY_EXISTS = "This already exists";
+    private static final String UNEXPECTED_ERROR = "Something went wrong on our side";
 
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
@@ -99,5 +103,24 @@ public class ApiExceptionHandler {
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiError handleDuplicate() {
         return new ApiError(ALREADY_EXISTS);
+    }
+
+    // Spring wraps a failure during login, such as a lost database, in an AuthenticationException. Without this
+    // method it would look like a wrong password.
+    @ExceptionHandler({Exception.class, InternalAuthenticationServiceException.class})
+    public ResponseEntity<ApiError> handleOther(Exception exception) {
+        if (exception instanceof ErrorResponse springError && springError.getStatusCode().is4xxClientError()) {
+            return toResponse(springError);
+        }
+        log.error("Request failed unexpectedly", exception);
+        return ResponseEntity.internalServerError().body(new ApiError(UNEXPECTED_ERROR));
+    }
+
+    // Requests that Spring itself rejects, for example an unknown path (404) or a wrong HTTP method (405).
+    private ResponseEntity<ApiError> toResponse(ErrorResponse springError) {
+        HttpStatus status = HttpStatus.valueOf(springError.getStatusCode().value());
+        return ResponseEntity.status(status)
+                .headers(springError.getHeaders())
+                .body(new ApiError(status.getReasonPhrase()));
     }
 }

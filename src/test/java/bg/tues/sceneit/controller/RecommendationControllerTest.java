@@ -5,7 +5,6 @@ import bg.tues.sceneit.domain.MediaType;
 import bg.tues.sceneit.domain.User;
 import bg.tues.sceneit.recommendation.Recommendation;
 import bg.tues.sceneit.security.AuthenticatedUser;
-import bg.tues.sceneit.security.JsonAuthenticationEntryPoint;
 import bg.tues.sceneit.security.SecurityConfig;
 import bg.tues.sceneit.service.RecommendationService;
 import org.junit.jupiter.api.Test;

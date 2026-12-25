@@ -6,6 +6,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
@@ -34,7 +35,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain apiSecurity(HttpSecurity http,
                                            SecurityContextRepository securityContextRepository,
-                                           JsonAuthenticationEntryPoint authenticationEntryPoint) throws Exception {
+                                           AuthenticationEntryPoint authenticationEntryPoint) throws Exception {
         return http
                 // CSRF tokens are not needed: the session cookie is SameSite=Strict, so the browser never sends it
                 // with a request that starts on another site.

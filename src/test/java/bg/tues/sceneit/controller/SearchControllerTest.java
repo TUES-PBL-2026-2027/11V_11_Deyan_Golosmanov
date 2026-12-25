@@ -7,7 +7,6 @@ import bg.tues.sceneit.domain.MediaInfo;
 import bg.tues.sceneit.domain.Movie;
 import bg.tues.sceneit.domain.User;
 import bg.tues.sceneit.security.AuthenticatedUser;
-import bg.tues.sceneit.security.JsonAuthenticationEntryPoint;
 import bg.tues.sceneit.security.SecurityConfig;
 import bg.tues.sceneit.service.InvalidSearchQueryException;
 import bg.tues.sceneit.service.MediaSearchService;
