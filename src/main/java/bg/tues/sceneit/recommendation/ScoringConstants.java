@@ -29,6 +29,7 @@ public final class ScoringConstants {
     public static final double GENRE_NEUTRAL_SCORE = 0.5;
     public static final double GENRE_OFFSET_SCALE = 6.0;
     public static final double GENRE_WEIGHT = 0.2;
+    public static final double GENRE_REASON_MIN_OFFSET = 1e-9;
 
     public static final int FRIEND_SCORER_ORDER = 1;
     public static final int PUBLIC_SCORER_ORDER = 2;
