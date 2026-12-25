@@ -31,14 +31,15 @@ public class CatalogSuggestions {
     }
 
     /**
-     * Titles similar to the user's best rated ones, or popular titles for a user without ratings. Returns nothing
-     * if the catalog is down, because friends' titles can still be recommended without it.
+     * Titles similar to the user's best rated ones, or popular titles if there are none. Returns nothing if the
+     * catalog is down, because friends' titles can still be recommended without it.
      *
      * @param ratedLogs the user's logs that have a {@link Rating}
      */
     public List<Media> findFor(List<WatchLog> ratedLogs) {
         try {
-            return ratedLogs.isEmpty() ? mediaCatalog.findPopular() : findSimilarToFavourites(ratedLogs);
+            List<Media> similarTitles = findSimilarToFavourites(ratedLogs);
+            return similarTitles.isEmpty() ? mediaCatalog.findPopular() : similarTitles;
         } catch (CatalogUnavailableException exception) {
             log.warn("Recommending without catalog suggestions", exception);
             return List.of();

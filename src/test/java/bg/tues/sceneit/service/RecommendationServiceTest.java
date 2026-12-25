@@ -95,6 +95,14 @@ class RecommendationServiceTest {
     }
 
     @Test
+    void popularTitlesAreUsedWhenCatalogKnowsNothingSimilar() {
+        social.watched(deyan, INCEPTION, 9);
+        catalog.setPopular(ARRIVAL);
+
+        assertThat(service.recommendFor(deyan.id())).extracting(Recommendation::key).containsExactly(ARRIVAL.key());
+    }
+
+    @Test
     void defaultAverageIsUsedWhenNoStoredTitleHasVotes() {
         catalog.setPopular(ARRIVAL);
 

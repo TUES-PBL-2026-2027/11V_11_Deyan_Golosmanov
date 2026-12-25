@@ -110,7 +110,8 @@ not exist or is not yours to see, 409 for conflicts and 503 when TMDB is unavail
 
 ```mermaid
 flowchart TD
-    client[Client] --> controller
+    client[Client] --> security[security<br/>login and sessions]
+    security --> controller
     controller[controller<br/>HTTP and JSON] --> service[service<br/>business rules]
     service --> engine[recommendation<br/>RecommendationEngine, Scorer]
     service --> repository[repository<br/>interfaces]
@@ -141,7 +142,7 @@ All code is in `src/main/java/bg/tues/sceneit/`:
 ## Recommendations
 
 Candidates are the titles friends rated plus TMDB's suggestions for the user's 3 best rated titles. A user without
-ratings gets popular titles. Titles the user already logged are never recommended.
+ratings, or for whom TMDB has no suggestions, gets popular titles. Titles the user already logged are never recommended.
 
 Each candidate gets up to three opinions, each with a score from 0 to 1 and a weight:
 

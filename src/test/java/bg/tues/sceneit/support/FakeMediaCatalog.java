@@ -30,6 +30,7 @@ public class FakeMediaCatalog implements MediaCatalog {
 
     @Override
     public List<Media> search(String query) {
+        failIfDown();
         receivedQueries.add(query);
         String lowerQuery = query.toLowerCase(Locale.ROOT);
         return titles.stream()
@@ -39,6 +40,7 @@ public class FakeMediaCatalog implements MediaCatalog {
 
     @Override
     public Optional<Media> find(MediaKey key) {
+        failIfDown();
         requestedKeys.add(key);
         return titles.stream().filter(media -> media.key().equals(key)).findFirst();
     }

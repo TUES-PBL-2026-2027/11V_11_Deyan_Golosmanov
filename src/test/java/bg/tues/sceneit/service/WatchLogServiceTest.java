@@ -1,5 +1,6 @@
 package bg.tues.sceneit.service;
 
+import bg.tues.sceneit.catalog.CatalogUnavailableException;
 import bg.tues.sceneit.domain.DomainRuleException;
 import bg.tues.sceneit.domain.Media;
 import bg.tues.sceneit.domain.MediaKey;
@@ -98,6 +99,16 @@ class WatchLogServiceTest {
 
         assertThatThrownBy(() -> service.logTitle(USER_ID, unknown, WATCHED)).isInstanceOf(NotFoundException.class);
         assertThat(service.findOwnLogs(USER_ID)).isEmpty();
+    }
+
+    @Test
+    void newTitleCannotBeLoggedWhileCatalogIsDownButStoredTitleCan() {
+        service.logTitle(USER_ID, INCEPTION.key(), WATCHED);
+        catalog.goDown();
+
+        assertThat(service.logTitle(OTHER_USER_ID, INCEPTION.key(), WATCHED).id()).isNotNull();
+        assertThatThrownBy(() -> service.logTitle(USER_ID, BREAKING_BAD.key(), WATCHED))
+                .isInstanceOf(CatalogUnavailableException.class);
     }
 
     @Test
