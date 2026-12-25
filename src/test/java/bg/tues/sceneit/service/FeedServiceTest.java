@@ -101,6 +101,13 @@ class FeedServiceTest {
     }
 
     @Test
+    void friendHistoryIgnoresUpperAndLowerCaseOfUsername() {
+        social.watched(ivan, INCEPTION, 9);
+
+        assertThat(service.findFriendHistory(deyan.id(), "IVAN", 0)).hasSize(1);
+    }
+
+    @Test
     void historyOfStrangerOrUnknownUserIsNotFound() {
         social.watched(stranger, INCEPTION, 9);
 

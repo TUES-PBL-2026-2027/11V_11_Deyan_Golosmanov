@@ -25,9 +25,10 @@ public class JdbcUserRepository implements UserRepository {
     private static final String FIND_BY_USERNAME = """
             SELECT id, username, email, password_hash, created_at
             FROM users
-            WHERE username = :username
+            WHERE lower(username) = lower(:username)
             """;
-    private static final String EXISTS_BY_USERNAME = "SELECT EXISTS (SELECT 1 FROM users WHERE username = :username)";
+    private static final String EXISTS_BY_USERNAME =
+            "SELECT EXISTS (SELECT 1 FROM users WHERE lower(username) = lower(:username))";
     private static final String EXISTS_BY_EMAIL = "SELECT EXISTS (SELECT 1 FROM users WHERE email = :email)";
 
     private static final RowMapper<User> USER_ROW_MAPPER = (resultSet, rowNumber) -> new User(

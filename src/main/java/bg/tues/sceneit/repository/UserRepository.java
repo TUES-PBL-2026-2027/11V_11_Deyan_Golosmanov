@@ -5,7 +5,7 @@ import bg.tues.sceneit.domain.User;
 import java.util.Optional;
 
 /**
- * Storage for users.
+ * Storage for users. Usernames are compared without regard to upper and lower case.
  */
 public interface UserRepository {
 

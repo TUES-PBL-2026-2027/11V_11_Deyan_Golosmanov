@@ -24,7 +24,7 @@ public class InMemoryUserRepository implements UserRepository {
 
     @Override
     public Optional<User> findByUsername(String username) {
-        return users.stream().filter(user -> user.username().equals(username)).findFirst();
+        return users.stream().filter(user -> user.username().equalsIgnoreCase(username)).findFirst();
     }
 
     @Override

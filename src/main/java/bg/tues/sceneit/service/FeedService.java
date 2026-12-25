@@ -42,7 +42,7 @@ public class FeedService {
      */
     public List<FeedEntry> findFriendHistory(long userId, String friendUsername, int page) {
         UserProfile friend = friendshipService.listFriends(userId).stream()
-                .filter(profile -> profile.username().equals(friendUsername))
+                .filter(profile -> profile.username().equalsIgnoreCase(friendUsername))
                 .findFirst()
                 .orElseThrow(() -> new NotFoundException("Friend not found"));
         return findPage(List.of(friend.id()), page);
