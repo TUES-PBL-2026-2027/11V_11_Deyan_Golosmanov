@@ -14,6 +14,7 @@ import java.time.Clock;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Manages friend requests and accepted friendships between users.
@@ -86,14 +87,22 @@ public class FriendshipService {
                 .toList();
     }
 
+    public boolean areFriends(long userId, long otherUserId) {
+        return findAcceptedFriendship(userId, otherUserId).isPresent();
+    }
+
     @Transactional
     public void removeFriend(long userId, String friendUsername) {
         String normalizedUsername = requireUsername(friendUsername);
         UserProfile otherUser = findUserByUsername(normalizedUsername);
-        Friendship friendship = friendshipRepository.findBetween(userId, otherUser.id())
-                .filter(existing -> existing.status() == FriendshipStatus.ACCEPTED)
+        Friendship friendship = findAcceptedFriendship(userId, otherUser.id())
                 .orElseThrow(() -> new NotFoundException("You are not friends with '" + normalizedUsername + "'"));
         friendshipRepository.deleteById(friendship.id());
+    }
+
+    private Optional<Friendship> findAcceptedFriendship(long userId, long otherUserId) {
+        return friendshipRepository.findBetween(userId, otherUserId)
+                .filter(friendship -> friendship.status() == FriendshipStatus.ACCEPTED);
     }
 
     private Friendship reopenDeclinedRequest(Friendship existing, UserProfile requester, UserProfile addressee) {
