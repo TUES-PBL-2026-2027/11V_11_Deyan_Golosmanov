@@ -11,5 +11,5 @@ export function emptyState(heading, text, links = []) {
   return element("section", { className: "empty" },
     element("h2", {}, heading),
     element("p", {}, text),
-    element("div", { className: "button-row" }, ...buttons));
+    buttons.length > 0 ? element("div", { className: "button-row" }, ...buttons) : null);
 }

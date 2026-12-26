@@ -18,8 +18,12 @@ export function logForm({ media, log = null, status, onSaved, onCancel }) {
   const isWatched = status === "WATCHED";
   const wasWatched = log?.status === "WATCHED";
   const rating = ratingInput(log?.rating);
-  const watchedAt = element("input", { type: "date", max: today(), value: wasWatched ? log.watchedAt ?? "" : today() });
-  const comment = element("textarea", { rows: 3, maxLength: COMMENT_MAX_LENGTH, value: log?.comment ?? "" });
+  const watchedAt = element("input", {
+    name: "watchedAt", type: "date", max: today(), value: wasWatched ? log.watchedAt ?? "" : today(),
+  });
+  const comment = element("textarea", {
+    name: "comment", rows: 3, maxLength: COMMENT_MAX_LENGTH, value: log?.comment ?? "",
+  });
   const error = formError();
   const saveButton = element("button", { className: "button button-main" }, "Save");
 

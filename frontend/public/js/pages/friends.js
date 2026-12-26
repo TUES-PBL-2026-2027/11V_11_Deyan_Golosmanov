@@ -28,7 +28,8 @@ async function loadLists() {
 
 function requestForm(onSent) {
   const username = element("input", {
-    required: true, maxLength: USERNAME_MAX_LENGTH, autocomplete: "off", autocapitalize: "none", spellcheck: false,
+    name: "username", required: true, maxLength: USERNAME_MAX_LENGTH, autocomplete: "off", autocapitalize: "none",
+    spellcheck: false,
   });
   const error = formError();
   const sendButton = element("button", { className: "button button-main" }, "Send request");

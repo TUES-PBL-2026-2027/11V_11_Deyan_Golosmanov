@@ -28,8 +28,10 @@ function introduction() {
 }
 
 function loginForm(showRegistration) {
-  const username = element("input", { autocomplete: "username", autocapitalize: "none", required: true });
-  const password = element("input", { type: "password", autocomplete: "current-password", required: true });
+  const username = element("input", { name: "username", autocomplete: "username", autocapitalize: "none", required: true });
+  const password = element("input", {
+    name: "password", type: "password", autocomplete: "current-password", required: true,
+  });
   return accountForm({
     heading: "Log in",
     fields: [field("Username", username), field("Password", password)],
@@ -43,6 +45,7 @@ function loginForm(showRegistration) {
 
 function registrationForm(showLogin) {
   const username = element("input", {
+    name: "username",
     autocomplete: "username",
     autocapitalize: "none",
     required: true,
@@ -52,9 +55,10 @@ function registrationForm(showLogin) {
     title: "Letters, digits, _ and .",
   });
   const email = element("input", {
-    type: "email", autocomplete: "email", required: true, maxLength: limits.EMAIL_MAX_LENGTH,
+    name: "email", type: "email", autocomplete: "email", required: true, maxLength: limits.EMAIL_MAX_LENGTH,
   });
   const password = element("input", {
+    name: "password",
     type: "password",
     autocomplete: "new-password",
     required: true,

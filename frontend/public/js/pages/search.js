@@ -12,7 +12,8 @@ const TYPING_PAUSE_MS = 400;
 
 export function renderSearchPage(container) {
   const input = element("input", {
-    type: "search", autocomplete: "off", maxLength: SEARCH_MAX_LENGTH, placeholder: "Dune, Severance, Parasite…",
+    name: "query", type: "search", autocomplete: "off", maxLength: SEARCH_MAX_LENGTH,
+    placeholder: "Dune, Severance, Parasite…",
   });
   const form = element("form", { className: "inline-form", role: "search" },
     field("Movie or show", input), element("button", { className: "button button-main" }, "Search"));

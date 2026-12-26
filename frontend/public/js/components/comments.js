@@ -72,7 +72,7 @@ function commentItem(comment, onDeleted) {
 }
 
 function commentForm(logId, onAdded) {
-  const text = element("textarea", { rows: 2, required: true, maxLength: COMMENT_MAX_LENGTH });
+  const text = element("textarea", { name: "comment", rows: 2, required: true, maxLength: COMMENT_MAX_LENGTH });
   const error = formError();
   const sendButton = element("button", { className: "button" }, "Send");
   const form = element("form", { className: "comment-form" }, field("Your comment", text), error, sendButton);
