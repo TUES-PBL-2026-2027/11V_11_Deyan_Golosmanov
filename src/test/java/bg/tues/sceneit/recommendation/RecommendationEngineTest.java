@@ -94,6 +94,24 @@ class RecommendationEngineTest {
     }
 
     @Test
+    void lovedGenreRanksAboveUnknownGenreWithTheSamePublicRating() {
+        MediaKey lovedTitle = new MediaKey(1, MediaType.MOVIE);
+        MediaKey otherTitle = new MediaKey(2, MediaType.MOVIE);
+        PublicRating samePublicRating = new PublicRating(8.5, 20_000);
+        Candidate lovedGenre = new Candidate(
+                new MediaKey(3, MediaType.MOVIE), "Interstellar", Set.of(SCI_FI), samePublicRating);
+        Candidate unknownGenre = new Candidate(
+                new MediaKey(4, MediaType.MOVIE), "Airplane!", Set.of(new Genre(35, "Comedy")), samePublicRating);
+        Map<MediaKey, Rating> myRatings = Map.of(lovedTitle, new Rating(10), otherTitle, new Rating(6));
+        RecommendationContext context = new RecommendationContext(
+                myRatings, myRatings.keySet(), List.of(), Map.of(lovedTitle, Set.of(SCI_FI), otherTitle, Set.of()));
+
+        List<Recommendation> results = engine.recommend(List.of(unknownGenre, lovedGenre), context);
+
+        assertThat(results).extracting(Recommendation::title).containsExactly("Interstellar", "Airplane!");
+    }
+
+    @Test
     void newUserWithNoRatingsGetsPublicScoreOnly() {
         MediaKey candidateKey = new MediaKey(55, MediaType.MOVIE);
         Candidate candidate = new Candidate(candidateKey, "Dune", Set.of(SCI_FI), new PublicRating(8.0, 500));

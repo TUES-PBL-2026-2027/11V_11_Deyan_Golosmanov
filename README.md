@@ -151,7 +151,8 @@ Each candidate gets up to three opinions, each with a score from 0 to 1 and a we
    higher the weight (up to 0.6).
 2. **Public.** The TMDB rating, where a title with few votes is pulled towards 6.5, a typical TMDB rating, so that
    one 10/10 vote does not beat thousands of 8.5 votes. Weight 0.3.
-3. **Genres.** Whether the user rates the genres of the title above or below their own average. Weight 0.2.
+3. **Genres.** Whether the user rates the genres of the title above or below their own average. Genres the
+   user never rated count as neutral. Weight 0.2.
 
 The final score is the weighted average of the opinions that exist. A new user has only the public one.
 

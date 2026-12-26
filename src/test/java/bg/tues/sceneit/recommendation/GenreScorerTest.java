@@ -57,13 +57,17 @@ class GenreScorerTest {
     }
 
     @Test
-    void candidateWithOnlyUnratedGenresProducesNoSignal() {
+    void candidateWithOnlyUnratedGenresIsNeutralWithoutGivingReason() {
         RecommendationContext context = contextWithRatedGenres(
                 group(1, 3, 9, SCI_FI),
                 group(4, 3, 5, DRAMA));
         Candidate candidate = new Candidate(CANDIDATE_KEY, "Superbad", Set.of(COMEDY), null);
 
-        assertThat(scorer.score(candidate, context)).isEmpty();
+        Signal signal = scorer.score(candidate, context).orElseThrow();
+
+        assertThat(signal.score()).isCloseTo(0.5, within(TOLERANCE));
+        assertThat(signal.weight()).isCloseTo(0.2, within(TOLERANCE));
+        assertThat(signal.reasons()).isEmpty();
     }
 
     @Test

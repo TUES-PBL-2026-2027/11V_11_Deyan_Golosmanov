@@ -34,10 +34,6 @@ public class GenreScorer implements Scorer {
 
         double overallAverage = averageRating(context.userRatings().values());
         List<GenreAffinity> affinities = computeAffinities(candidate.genres(), context, overallAverage);
-        if (affinities.isEmpty()) {
-            return Optional.empty();
-        }
-
         double normalizedScore = normalizeScore(averageOffset(affinities));
         return Optional.of(new Signal(normalizedScore, ScoringConstants.GENRE_WEIGHT, buildReasons(affinities)));
     }
@@ -87,7 +83,12 @@ public class GenreScorer implements Scorer {
         return sum / ratings.size();
     }
 
+    // Genres the user never rated are neutral. Leaving the signal out instead would lift such titles above titles in a
+    // genre the user loves, because their score would then be only the higher public one.
     private double averageOffset(List<GenreAffinity> affinities) {
+        if (affinities.isEmpty()) {
+            return ScoringConstants.GENRE_NEUTRAL_OFFSET;
+        }
         double sum = 0.0;
         for (GenreAffinity affinity : affinities) {
             sum += affinity.offset();
