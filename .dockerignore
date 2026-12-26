@@ -5,3 +5,5 @@ frontend/
 *.iml
 logs
 .env
+k8s/
+runner/
