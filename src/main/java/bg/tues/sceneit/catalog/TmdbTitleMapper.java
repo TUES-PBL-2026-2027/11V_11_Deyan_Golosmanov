@@ -7,6 +7,7 @@ import bg.tues.sceneit.domain.MediaType;
 import bg.tues.sceneit.domain.Movie;
 import bg.tues.sceneit.domain.PublicRating;
 import bg.tues.sceneit.domain.Show;
+import bg.tues.sceneit.domain.TitleDetails;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -28,10 +29,12 @@ class TmdbTitleMapper {
 
     private final TmdbGenreNames genreNames;
     private final String imageBaseUrl;
+    private final String backdropBaseUrl;
 
     TmdbTitleMapper(TmdbGenreNames genreNames, TmdbProperties properties) {
         this.genreNames = genreNames;
         this.imageBaseUrl = properties.imageBaseUrl();
+        this.backdropBaseUrl = properties.backdropBaseUrl();
     }
 
     /**
@@ -50,11 +53,16 @@ class TmdbTitleMapper {
         });
     }
 
+    Optional<TitleDetails> toDetails(TmdbTitle title, MediaType type) {
+        return toMedia(title, type).map(media ->
+                new TitleDetails(media, textOrNull(title.overview()), imageUrl(backdropBaseUrl, title.backdropPath())));
+    }
+
     private MediaInfo info(TmdbTitle title, String displayTitle, String releaseDate) {
         return new MediaInfo(
                 displayTitle,
                 releaseYear(releaseDate),
-                posterUrl(title.posterPath()),
+                imageUrl(imageBaseUrl, title.posterPath()),
                 genres(title),
                 publicRating(title));
     }
@@ -68,8 +76,13 @@ class TmdbTitleMapper {
         return year < MIN_YEAR || year > MAX_YEAR ? null : year;
     }
 
-    private String posterUrl(String posterPath) {
-        return posterPath == null ? null : imageBaseUrl + posterPath;
+    private String imageUrl(String baseUrl, String path) {
+        return path == null ? null : baseUrl + path;
+    }
+
+    // TMDB sends an empty text when nobody has written a description yet.
+    private String textOrNull(String text) {
+        return text == null || text.isBlank() ? null : text;
     }
 
     private List<Genre> genres(TmdbTitle title) {

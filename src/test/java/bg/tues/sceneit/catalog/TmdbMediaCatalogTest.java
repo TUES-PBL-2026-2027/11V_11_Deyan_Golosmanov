@@ -8,6 +8,7 @@ import bg.tues.sceneit.domain.MediaType;
 import bg.tues.sceneit.domain.Movie;
 import bg.tues.sceneit.domain.PublicRating;
 import bg.tues.sceneit.domain.Show;
+import bg.tues.sceneit.domain.TitleDetails;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -36,6 +37,7 @@ class TmdbMediaCatalogTest {
 
     private static final String BASE_URL = "https://tmdb.test/3";
     private static final String IMAGE_BASE_URL = "https://images.test/w342";
+    private static final String BACKDROP_BASE_URL = "https://images.test/w1280";
     private static final String API_KEY = "test-key";
     private static final String MOVIE_GENRES = """
             {"genres": [{"id": 28, "name": "Action"}, {"id": 878, "name": "Science Fiction"}]}
@@ -79,7 +81,7 @@ class TmdbMediaCatalogTest {
         tmdb = MockRestServiceServer.bindTo(builder).build();
         RestClient restClient = builder.build();
         TmdbTitleMapper titleMapper = new TmdbTitleMapper(
-                new TmdbGenreNames(restClient), new TmdbProperties(API_KEY, BASE_URL, IMAGE_BASE_URL));
+                new TmdbGenreNames(restClient), new TmdbProperties(API_KEY, BASE_URL, IMAGE_BASE_URL, BACKDROP_BASE_URL));
         catalog = new TmdbMediaCatalog(restClient, titleMapper);
     }
 
@@ -196,6 +198,37 @@ class TmdbMediaCatalogTest {
                 .usingRecursiveComparison()
                 .isEqualTo(new Movie(null, 27205, new MediaInfo("Inception", 2010,
                         IMAGE_BASE_URL + "/inception.jpg", List.of(ACTION), new PublicRating(8.4, 41000)), 148));
+    }
+
+    @Test
+    void findDetailsAddsOverviewAndBackdrop() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/movie/99"))).andRespond(withSuccess(
+                "{\"id\": 99, \"title\": \"Dune\", \"overview\": \"Sand.\", \"backdrop_path\": \"/dune.jpg\"}",
+                APPLICATION_JSON));
+
+        TitleDetails details = catalog.findDetails(new MediaKey(99, MediaType.MOVIE)).orElseThrow();
+
+        assertThat(details.media().info().title()).isEqualTo("Dune");
+        assertThat(details.overview()).isEqualTo("Sand.");
+        assertThat(details.backdropUrl()).isEqualTo(BACKDROP_BASE_URL + "/dune.jpg");
+    }
+
+    @Test
+    void findDetailsTreatsEmptyOverviewAndMissingBackdropAsUnknown() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/movie/99"))).andRespond(withSuccess(
+                "{\"id\": 99, \"title\": \"Unreleased\", \"overview\": \"\"}", APPLICATION_JSON));
+
+        TitleDetails details = catalog.findDetails(new MediaKey(99, MediaType.MOVIE)).orElseThrow();
+
+        assertThat(details.overview()).isNull();
+        assertThat(details.backdropUrl()).isNull();
+    }
+
+    @Test
+    void findDetailsReturnsEmptyWhenTmdbDoesNotKnowTitle() {
+        tmdb.expect(requestTo(startsWith(BASE_URL + "/movie/1"))).andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+        assertThat(catalog.findDetails(new MediaKey(1, MediaType.MOVIE))).isEmpty();
     }
 
     @Test

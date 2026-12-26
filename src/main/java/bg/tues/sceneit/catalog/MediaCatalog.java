@@ -2,6 +2,7 @@ package bg.tues.sceneit.catalog;
 
 import bg.tues.sceneit.domain.Media;
 import bg.tues.sceneit.domain.MediaKey;
+import bg.tues.sceneit.domain.TitleDetails;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +23,11 @@ public interface MediaCatalog {
      * Loads one title with its length, or returns empty if the catalog does not know it.
      */
     Optional<Media> find(MediaKey key);
+
+    /**
+     * Loads one title with its description, or returns empty if the catalog does not know it.
+     */
+    Optional<TitleDetails> findDetails(MediaKey key);
 
     /**
      * Titles that people who liked the given one also like.

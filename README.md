@@ -182,6 +182,7 @@ Every endpoint needs a login, except the ones marked "public". The current user 
 | POST | `/api/auth/login` | Logs in: `username`, `password` (public) |
 | POST | `/api/auth/logout` | Logs out |
 | GET | `/api/search?query=` | Searches movies and shows |
+| GET | `/api/titles/{type}/{tmdbId}` | One title (`type` is `MOVIE` or `SHOW`): description, pictures, my log and what my friends thought |
 | POST | `/api/logs` | Logs a title: `tmdbId`, `type` (`MOVIE`, `SHOW`), `status` (`WATCHED`, `WATCHLIST`), optional `rating`, `watchedAt`, `comment`. Logging a title again updates its log |
 | GET | `/api/logs` | My logs, last changed first |
 | PUT | `/api/logs/{id}` | Replaces `status`, `rating`, `watchedAt` and `comment` of my log |

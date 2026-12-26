@@ -4,6 +4,7 @@ import bg.tues.sceneit.catalog.CatalogUnavailableException;
 import bg.tues.sceneit.catalog.MediaCatalog;
 import bg.tues.sceneit.domain.Media;
 import bg.tues.sceneit.domain.MediaKey;
+import bg.tues.sceneit.domain.TitleDetails;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,6 +44,11 @@ public class FakeMediaCatalog implements MediaCatalog {
         failIfDown();
         requestedKeys.add(key);
         return titles.stream().filter(media -> media.key().equals(key)).findFirst();
+    }
+
+    @Override
+    public Optional<TitleDetails> findDetails(MediaKey key) {
+        return find(key).map(media -> new TitleDetails(media, "About " + media.info().title(), null));
     }
 
     @Override

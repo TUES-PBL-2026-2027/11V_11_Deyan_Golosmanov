@@ -3,6 +3,7 @@ package bg.tues.sceneit.catalog;
 import bg.tues.sceneit.domain.Media;
 import bg.tues.sceneit.domain.MediaKey;
 import bg.tues.sceneit.domain.MediaType;
+import bg.tues.sceneit.domain.TitleDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -57,12 +58,21 @@ public class TmdbMediaCatalog implements MediaCatalog {
 
     @Override
     public Optional<Media> find(MediaKey key) {
+        return fetch(key).flatMap(title -> titleMapper.toMedia(title, key.type()));
+    }
+
+    @Override
+    public Optional<TitleDetails> findDetails(MediaKey key) {
+        return fetch(key).flatMap(title -> titleMapper.toDetails(title, key.type()));
+    }
+
+    private Optional<TmdbTitle> fetch(MediaKey key) {
         try {
             TmdbTitle title = restClient.get()
                     .uri(DETAILS_PATH, tmdbName(key.type()), key.tmdbId())
                     .retrieve()
                     .body(TmdbTitle.class);
-            return titleMapper.toMedia(Objects.requireNonNull(title), key.type());
+            return Optional.of(Objects.requireNonNull(title));
         } catch (HttpClientErrorException.NotFound titleDoesNotExist) {
             return Optional.empty();
         } catch (RestClientException exception) {
