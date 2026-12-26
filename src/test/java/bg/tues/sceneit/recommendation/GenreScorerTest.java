@@ -110,6 +110,20 @@ class GenreScorerTest {
     }
 
     @Test
+    void slightPreferenceIsNotGivenAsReason() {
+        RecommendationContext context = contextWithRatedGenres(
+                group(1, 3, 8, SCI_FI),
+                group(4, 3, 7, DRAMA));
+        Candidate candidate = new Candidate(CANDIDATE_KEY, "Ex Machina", Set.of(SCI_FI), null);
+
+        Signal signal = scorer.score(candidate, context).orElseThrow();
+
+        // Overall avg is 7.5, so the Sci-Fi offset is only 0.5 * 3/6 = 0.25.
+        assertThat(signal.score()).isGreaterThan(0.5);
+        assertThat(signal.reasons()).isEmpty();
+    }
+
+    @Test
     void multipleRatedGenresAverageTheirOffsetsAndOrderPositiveReasonsByAffinity() {
         RecommendationContext context = contextWithRatedGenres(
                 group(1, 3, 10, SCI_FI),
