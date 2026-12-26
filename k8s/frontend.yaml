@@ -60,6 +60,11 @@ spec:
               path: /
               port: 8080
             periodSeconds: 10
+          # Kubernetes needs a moment to stop sending requests to a pod that is being replaced.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
