@@ -84,10 +84,12 @@ Docker, `k3d` and `kubectl`.
 
    ```bash
    docker volume create sceneit-k8s-data
-   k3d cluster create --config k8s/k3d-config.yaml
+   K3D_FIX_DNS=0 k3d cluster create --config k8s/k3d-config.yaml
    kubectl apply -f k8s/setup/namespace.yaml
    kubectl apply -f k8s/setup
    ```
+
+   `K3D_FIX_DNS=0` lets the cluster use the DNS servers from `k8s/resolv.conf`.
 
 2. Copy the example of the Secret:
 
@@ -125,6 +127,7 @@ Docker, `k3d` and `kubectl`.
 | `api.yaml` | Deployment and ClusterIP Service of the API |
 | `frontend.yaml` | Deployment with 2 copies and NodePort Service of the web pages |
 | `setup/postgres-volume.yaml` | PersistentVolume. The files are in the Docker volume `sceneit-k8s-data` |
+| `k3d-config.yaml`, `resolv.conf` | The local cluster and its DNS servers |
 | `setup/deployer.yaml` | Account of the pipeline, with only the rights it needs |
 
 Useful commands:
