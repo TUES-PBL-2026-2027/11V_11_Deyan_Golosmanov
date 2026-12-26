@@ -1,0 +1,31 @@
+# The local cluster: one k3s node that runs inside Docker.
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: sceneit
+servers: 1
+ports:
+  # Opens the NodePort of the web pages on this computer only: http://localhost:30080
+  - port: 127.0.0.1:30080:30080
+    nodeFilters:
+      - server:0:direct
+volumes:
+  # The database files live in a Docker volume, so they survive even deleting the cluster.
+  - volume: sceneit-k8s-data:/var/lib/sceneit
+    nodeFilters:
+      - server:0
+options:
+  k3d:
+    wait: true
+    # One node needs no load balancer in front of it.
+    disableLoadbalancer: true
+  k3s:
+    extraArgs:
+      # SceneIt uses a NodePort and its own volume and has no autoscaling, so these would only take space.
+      - arg: --disable=traefik,servicelb,metrics-server,local-storage
+        nodeFilters:
+          - server:0
+      # By default pods are stopped when less than 5% of the disk is free, which is over 2 GB on this laptop.
+      - arg: --kubelet-arg=eviction-hard=memory.available<100Mi,nodefs.available<1Gi,imagefs.available<1Gi
+        nodeFilters:
+          - server:0

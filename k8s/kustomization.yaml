@@ -1,0 +1,9 @@
+# Everything the pipeline deploys: kubectl apply -k k8s
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sceneit
+resources:
+  - config.yaml
+  - postgres.yaml
+  - api.yaml
+  - frontend.yaml

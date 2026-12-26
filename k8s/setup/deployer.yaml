@@ -1,0 +1,51 @@
+# The account the pipeline deploys with, instead of the admin account. It works only in the sceneit namespace
+# and cannot list Secrets, open a shell in a pod or delete anything.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: deployer
+  namespace: sceneit
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: deployer-token
+  namespace: sceneit
+  annotations:
+    kubernetes.io/service-account.name: deployer
+# Kubernetes fills in the token itself.
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: deployer
+  namespace: sceneit
+rules:
+  - apiGroups: [""]
+    resources: [configmaps, services, persistentvolumeclaims]
+    verbs: [get, list, watch, create, patch]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets]
+    verbs: [get, list, watch, create, patch]
+  # Read only, to follow a rollout and show what went wrong.
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: deployer
+  namespace: sceneit
+subjects:
+  - kind: ServiceAccount
+    name: deployer
+    namespace: sceneit
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: deployer

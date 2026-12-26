@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sceneit-config
+data:
+  DB_NAME: sceneit
+  DB_USERNAME: sceneit
+  DB_URL: jdbc:postgresql://db:5432/sceneit
+  # The full name, because nginx does not use the search list that makes the short name "api" work.
+  API_HOST: api.sceneit.svc.cluster.local

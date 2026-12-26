@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: sceneit-postgres
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  # Keeps the database files even if the claim is deleted.
+  persistentVolumeReclaimPolicy: Retain
+  # Empty on purpose: otherwise k3s would create a volume of its own for the claim.
+  storageClassName: ""
+  # Only the SceneIt database may use this volume.
+  claimRef:
+    namespace: sceneit
+    name: postgres-data
+  hostPath:
+    path: /var/lib/sceneit/postgres
+    type: DirectoryOrCreate
