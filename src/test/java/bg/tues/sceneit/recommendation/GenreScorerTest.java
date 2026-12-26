@@ -135,9 +135,21 @@ class GenreScorerTest {
 
         // Overall avg is 7. Sci-Fi offset = 3 * 3/6 = 1.5; Thriller offset = 1 * 3/6 = 0.5; avg = 1.0.
         assertThat(signal.score()).isCloseTo(0.667, within(TOLERANCE));
-        assertThat(signal.reasons()).containsExactly(
-                "you rate Science Fiction highly",
-                "you rate Thriller highly");
+        assertThat(signal.reasons()).containsExactly("you rate Science Fiction and Thriller highly");
+    }
+
+    @Test
+    void namesAllLikedGenresInOneReason() {
+        RecommendationContext context = contextWithRatedGenres(
+                group(1, 3, 10, SCI_FI),
+                group(4, 3, 9, THRILLER),
+                group(7, 3, 8, DRAMA),
+                group(10, 6, 1, COMEDY));
+        Candidate candidate = new Candidate(CANDIDATE_KEY, "Inception", Set.of(DRAMA, THRILLER, SCI_FI), null);
+
+        Signal signal = scorer.score(candidate, context).orElseThrow();
+
+        assertThat(signal.reasons()).containsExactly("you rate Science Fiction, Thriller and Drama highly");
     }
 
     @Test

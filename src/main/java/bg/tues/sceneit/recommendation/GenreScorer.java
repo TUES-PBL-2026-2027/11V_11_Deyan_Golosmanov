@@ -104,11 +104,19 @@ public class GenreScorer implements Scorer {
     }
 
     private List<String> buildReasons(List<GenreAffinity> affinities) {
-        return affinities.stream()
+        List<String> likedGenres = affinities.stream()
                 .filter(affinity -> affinity.offset() > ScoringConstants.GENRE_REASON_MIN_OFFSET)
                 .sorted(BY_OFFSET_DESCENDING)
-                .map(affinity -> "you rate " + affinity.genre().name() + " highly")
+                .map(affinity -> affinity.genre().name())
                 .toList();
+        return likedGenres.isEmpty() ? List.of() : List.of("you rate " + joinNames(likedGenres) + " highly");
+    }
+
+    private String joinNames(List<String> names) {
+        int last = names.size() - 1;
+        return last == 0
+                ? names.getFirst()
+                : String.join(", ", names.subList(0, last)) + " and " + names.get(last);
     }
 
     private record GenreAffinity(Genre genre, double offset) {
