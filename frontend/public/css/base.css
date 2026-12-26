@@ -1,0 +1,143 @@
+/* Colours, fonts and plain HTML elements. */
+
+@font-face {
+  font-family: "Sofia Sans";
+  src: url("../fonts/sofia-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
+@font-face {
+  font-family: "Sofia Sans";
+  src: url("../fonts/sofia-sans-cyrillic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  src: url("../fonts/sofia-sans-extra-condensed-latin.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  src: url("../fonts/sofia-sans-extra-condensed-cyrillic.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* A dark cinema: neutral greys, so that the posters bring the colour. */
+  --room: #0e1112;
+  --seat: #181d1e;
+  --line: #333b3c;
+  --control-line: #6f7b7a;
+  --screen: #eeece5;
+  --dim: #a3adab;
+
+  /* The yellow of film subtitles. It marks what people say and what can be done next. */
+  --cue: #ffdf4f;
+  --error: #ff9680;
+
+  --body-font: "Sofia Sans", system-ui, sans-serif;
+  --title-font: "Sofia Sans Extra Condensed", "Arial Narrow", system-ui, sans-serif;
+
+  --text-small: 0.9375rem;
+  --text-normal: 1.0625rem;
+  --text-lead: 1.25rem;
+  --title-small: 1.75rem;
+  --title-large: clamp(2.75rem, 2rem + 3.2vw, 4.25rem);
+
+  --gutter: 1rem;
+  --nav-height: 3.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--room);
+  color: var(--screen);
+  font: var(--text-normal) / 1.5 var(--body-font);
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--title-font);
+  font-weight: 800;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--title-large);
+}
+
+h2 {
+  font-size: var(--title-small);
+}
+
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cue);
+  outline-offset: 2px;
+}
+
+/* Focused only by the router, after a page change. */
+main:focus {
+  outline: none;
+}
+
+/* Some components set "display", which would otherwise win over the hidden attribute. */
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

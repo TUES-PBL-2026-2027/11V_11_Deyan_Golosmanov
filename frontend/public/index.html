@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Log what you watch, see what your friends watch, and find what to watch next.">
+  <meta name="theme-color" content="#0e1112">
+  <title>SceneIt</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="#/">SceneIt</a>
+    <nav id="site-nav" class="site-nav" aria-label="Main" hidden>
+      <a href="#/">Feed</a>
+      <a href="#/for-you">For you</a>
+      <a href="#/search">Search</a>
+      <a href="#/titles">My titles</a>
+      <a href="#/friends">Friends</a>
+    </nav>
+    <div id="account" class="account" hidden>
+      <span id="account-name" class="account-name"></span>
+      <button id="logout" class="button button-quiet" type="button">Log out</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <noscript>SceneIt needs JavaScript to run.</noscript>
+  </main>
+
+  <p id="notice" class="notice" role="status"></p>
+
+  <footer class="site-footer">
+    <a href="https://www.themoviedb.org/" rel="noopener">
+      <img src="img/tmdb.svg" alt="The Movie Database (TMDB)" width="123" height="16">
+    </a>
+    <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  </footer>
+</body>
+</html>

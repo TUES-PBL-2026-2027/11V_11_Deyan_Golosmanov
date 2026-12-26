@@ -1,0 +1,159 @@
+/* The parts around every page: header, navigation, notice and footer. Phone first. */
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--gutter) 4rem;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+
+.wordmark {
+  font: 800 2rem / 1 var(--title-font);
+  text-decoration: none;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.account-name {
+  overflow: hidden;
+  color: var(--dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account .button {
+  flex: none;
+}
+
+/* On a phone the navigation sits at the bottom, where the thumb is. */
+.site-nav {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line);
+  background: var(--room);
+}
+
+.site-nav a {
+  display: grid;
+  place-items: center;
+  height: var(--nav-height);
+  border-top: 3px solid transparent;
+  color: var(--dim);
+  font-size: var(--text-small);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-nav a:hover {
+  color: var(--screen);
+}
+
+.site-nav a[aria-current="page"] {
+  border-color: var(--cue);
+  color: var(--screen);
+}
+
+.site-nav a:focus-visible {
+  outline-offset: -4px;
+}
+
+.notice {
+  position: fixed;
+  z-index: 3;
+  right: var(--gutter);
+  bottom: calc(var(--nav-height) + 1rem);
+  left: var(--gutter);
+  width: fit-content;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  background: var(--screen);
+  color: var(--room);
+  font-weight: 600;
+}
+
+/* The element must stay in the page, or screen readers miss the message, so only its box disappears. */
+.notice:empty {
+  padding: 0;
+}
+
+.site-footer {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 2rem var(--gutter) calc(var(--nav-height) + 2rem);
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 2rem;
+  }
+
+  main {
+    padding-top: 3rem;
+  }
+
+  .site-nav {
+    position: static;
+    display: flex;
+    gap: 1.75rem;
+    margin-left: 1.5rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .site-nav a {
+    border-bottom: 3px solid transparent;
+    font-size: var(--text-normal);
+  }
+
+  .site-nav a[aria-current="page"] {
+    border-top-color: transparent;
+  }
+
+  .notice {
+    bottom: 2rem;
+  }
+
+  .site-footer {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    padding-bottom: 2rem;
+  }
+}

@@ -1,0 +1,449 @@
+/* Pieces used on more than one page. */
+
+/* Buttons and links */
+
+.button {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--control-line);
+  border-radius: 2px;
+  background: transparent;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--screen);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.button-main {
+  border-color: var(--cue);
+  background: var(--cue);
+  color: var(--room);
+}
+
+.button-main:hover {
+  background: var(--screen);
+}
+
+.button-danger {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.button-quiet {
+  padding-inline: 0;
+  border-color: transparent;
+  color: var(--dim);
+  text-decoration: underline;
+  text-decoration-color: var(--control-line);
+  text-underline-offset: 0.3em;
+}
+
+.button-quiet:hover {
+  border-color: transparent;
+  color: var(--screen);
+}
+
+.link-button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--cue);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.button-row,
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+/* Forms */
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.field-label {
+  font-weight: 600;
+}
+
+.field-hint,
+.muted {
+  color: var(--dim);
+  font-size: var(--text-small);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--control-line);
+  border-radius: 2px;
+  background: var(--seat);
+  resize: vertical;
+}
+
+.field ::placeholder {
+  color: var(--dim);
+}
+
+.form-error {
+  color: var(--error);
+}
+
+.form-error:empty {
+  display: none;
+}
+
+.inline-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+  max-width: 40rem;
+}
+
+.inline-form .form-error {
+  grid-column: 1 / -1;
+}
+
+.log-form,
+.comment-form {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  width: 100%;
+}
+
+.log-form > .field,
+.comment-form > .field {
+  width: 100%;
+}
+
+.log-form input[type="date"] {
+  width: auto;
+}
+
+/* The scale depends on the width of its form, not of the screen: forms open inside narrow cards too. */
+.rating-input {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 30rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rating-scale {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  margin: 0.375rem 0;
+}
+
+@container (min-width: 21rem) {
+  .rating-scale {
+    grid-template-columns: repeat(10, 1fr);
+  }
+}
+
+.rating-option {
+  position: relative;
+  display: inline-grid;
+  cursor: pointer;
+}
+
+/* Invisible but still there, so the keyboard and screen readers use the real radio button. */
+.rating-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rating-option span {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  background: var(--seat);
+  box-shadow: inset 0 0 0 1px var(--control-line);
+}
+
+.rating-scale span {
+  padding: 0;
+  font: 800 1.5rem / 1 var(--title-font);
+}
+
+.rating-option:hover span {
+  box-shadow: inset 0 0 0 1px var(--screen);
+}
+
+.rating-option input:checked + span {
+  background: var(--cue);
+  box-shadow: none;
+  color: var(--room);
+}
+
+.rating-option input:focus-visible + span {
+  z-index: 1;
+  outline: 3px solid var(--screen);
+  outline-offset: 2px;
+}
+
+/* What people say looks like film subtitles. */
+
+.subtitle {
+  max-width: 34rem;
+  color: var(--cue);
+  font-size: var(--text-lead);
+  line-height: 1.35;
+  white-space: pre-line;
+}
+
+/* Titles */
+
+.poster {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  background: var(--seat);
+}
+
+.poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.poster-text {
+  place-self: center;
+  max-height: 100%;
+  padding: 0.5rem;
+  color: var(--dim);
+  font: 800 1.25rem / 1 var(--title-font);
+  text-align: center;
+}
+
+.title-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.title-list + .button {
+  margin-top: 1.5rem;
+}
+
+.title-card {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.title-body,
+.log-details,
+.log-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.title-body > *,
+.log-details > * {
+  width: 100%;
+}
+
+.log-details {
+  gap: 1rem;
+}
+
+.byline {
+  color: var(--dim);
+}
+
+.byline a {
+  color: var(--screen);
+  font-weight: 700;
+}
+
+.title-details,
+.log-date {
+  color: var(--dim);
+  font-size: var(--text-small);
+}
+
+.rating {
+  color: var(--dim);
+  font: 800 1.5rem / 1 var(--title-font);
+}
+
+.rating-value {
+  color: var(--screen);
+  font-size: 2.75rem;
+}
+
+.title-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.log-state {
+  font-weight: 600;
+}
+
+@media (min-width: 48rem) {
+  .title-card {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .title-list-wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+  }
+}
+
+/* Comments */
+
+.comments-panel {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 34rem;
+  margin-top: 0.5rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--line);
+}
+
+.comment-list:empty {
+  display: none;
+}
+
+.comment-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
+.comment-head time {
+  color: var(--dim);
+  font-size: var(--text-small);
+}
+
+.comment-text {
+  white-space: pre-line;
+}
+
+/* The countdown leader of old films. "--swept" says how far its hand has turned. */
+
+.leader {
+  --swept: 72%;
+  --size: 5rem;
+
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--control-line), var(--control-line)) center / 100% 1px no-repeat,
+    linear-gradient(var(--control-line), var(--control-line)) center / 1px 100% no-repeat,
+    conic-gradient(
+      #475150 calc(var(--swept) - 1%),
+      var(--cue) calc(var(--swept) - 1%) var(--swept),
+      var(--seat) var(--swept));
+  box-shadow: 0 0 0 2px var(--screen), 0 0 0 5px var(--room), 0 0 0 6px var(--screen);
+}
+
+.leader-loading {
+  --size: 2.5rem;
+
+  animation: sweep 1.2s linear infinite;
+}
+
+@keyframes sweep {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.match-dial {
+  color: var(--screen);
+  line-height: 1;
+}
+
+.match-number {
+  font: 800 calc(var(--size) * 0.4) / 0.9 var(--title-font);
+}
+
+.match-label {
+  font-size: max(0.75rem, calc(var(--size) * 0.13));
+  font-weight: 600;
+}
+
+/* Loading, errors and empty pages */
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 0.5rem;
+  color: var(--dim);
+}
+
+.load-error,
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 1.5rem 0;
+}
+
+.empty {
+  max-width: 36rem;
+  padding: 2rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.empty h2 {
+  font-size: 2.25rem;
+}
+
+.empty .button-row {
+  margin-top: 0.5rem;
+}
