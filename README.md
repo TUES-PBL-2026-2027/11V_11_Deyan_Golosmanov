@@ -73,7 +73,87 @@ needs internet the first time, to download the libraries.
 mvn test
 ```
 
-GitHub Actions runs the same command on every push to `main` (`.github/workflows/ci.yml`).
+GitHub Actions runs the same command on every push to `main` and every pull request.
+
+## Run it in Kubernetes
+
+The manifests are in `k8s/`. They run in [k3d](https://k3d.io), a small Kubernetes (k3s) inside Docker. You need
+Docker, `k3d` and `kubectl`.
+
+1. Create the cluster and what it needs only once: the namespace, the volume and the account of the pipeline.
+
+   ```bash
+   docker volume create sceneit-k8s-data
+   k3d cluster create --config k8s/k3d-config.yaml
+   kubectl apply -f k8s/setup/namespace.yaml
+   kubectl apply -f k8s/setup
+   ```
+
+2. Create the Secret. Copy the example, set a database password and your TMDB key in the copy, and apply it:
+
+   ```bash
+   cp k8s/secret.example.yaml k8s/secret.yaml
+   kubectl apply -f k8s/secret.yaml
+   ```
+
+   `k8s/secret.yaml` is in `.gitignore`. PostgreSQL uses the password only when it creates the database, so
+   changing it later in this file is not enough.
+
+3. Start SceneIt and wait until it is ready:
+
+   ```bash
+   kubectl config set-context --current --namespace=sceneit
+   kubectl apply -k k8s
+   kubectl rollout status deployment/api
+   ```
+
+4. Open <http://localhost:30080>.
+
+| File | What it creates |
+| --- | --- |
+| `config.yaml` | ConfigMap with the settings that are not secret |
+| `postgres.yaml` | StatefulSet, ClusterIP Service and PersistentVolumeClaim of the database |
+| `api.yaml` | Deployment and ClusterIP Service of the API |
+| `frontend.yaml` | Deployment with 2 copies and NodePort Service of the web pages |
+| `setup/postgres-volume.yaml` | PersistentVolume. The files are in the Docker volume `sceneit-k8s-data` |
+| `setup/deployer.yaml` | Account of the pipeline, with only the rights it needs |
+
+Useful commands:
+
+```bash
+kubectl get pods                      # what is running
+kubectl describe pod db-0             # details and events of one pod
+kubectl logs deployment/api           # log of the API
+kubectl delete pod db-0               # Kubernetes starts a new database pod with the same data
+kubectl rollout undo deployment/api   # back to the previous version
+```
+
+## CI/CD
+
+```mermaid
+flowchart LR
+    push[git push] --> test[test<br/>mvn test]
+    test --> images[images<br/>build and push to ghcr.io]
+    images --> deploy[deploy<br/>kubectl apply and rolling update]
+```
+
+`.github/workflows/ci.yml` runs on every push to `main`. Each step starts only if the previous one passed.
+
+1. **test** runs the unit tests.
+2. **images** builds the API and the frontend and pushes them to GitHub Container Registry. The tag is the commit
+   SHA, so it is always clear which code is running.
+3. **deploy** applies the manifests with these images. The old pods stop only after the new ones are ready, so a
+   broken version never replaces a working one.
+
+Pull requests run only the tests.
+
+The first two jobs run on GitHub's computers. **deploy** runs on a self-hosted runner next to the local cluster. The
+runner is a container that cannot see the files of the computer. Start it after the cluster, with the
+[GitHub CLI](https://cli.github.com) logged in as an admin of the repository:
+
+```bash
+./runner/start.sh
+```
 
 ## API
 
