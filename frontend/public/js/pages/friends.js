@@ -33,7 +33,8 @@ function requestForm(onSent) {
   });
   const error = formError();
   const sendButton = element("button", { className: "button button-main" }, "Send request");
-  const form = element("form", { className: "inline-form" }, field("Add a friend by username", username), sendButton, error);
+  const form = element("form", { className: "inline-form" },
+    field("Add a friend by username", username), sendButton, error);
 
   async function send() {
     const request = await api.sendFriendRequest(username.value);
@@ -63,7 +64,9 @@ function friendSections({ incoming, outgoing, friends }, reload) {
 function section(heading, rows, emptyText) {
   return element("section", {},
     element("h2", {}, heading),
-    rows.length > 0 ? element("ul", { className: "person-list" }, ...rows) : element("p", { className: "muted" }, emptyText));
+    rows.length > 0
+      ? element("ul", { className: "person-list" }, ...rows)
+      : element("p", { className: "muted" }, emptyText));
 }
 
 function incomingRow(request, reload) {

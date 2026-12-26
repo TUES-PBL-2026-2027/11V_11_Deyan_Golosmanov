@@ -4,7 +4,8 @@ import { element } from "../dom.js";
 const HTTP_NOT_FOUND = 404;
 
 /**
- * Fills the container with loaded data: first a loading sign, then the content, or an error, with a retry button if that can help.
+ * Fills the container with loaded data: first a loading sign, then the content, or an error. The error has a retry
+ * button if trying again can help.
  *
  * @param load returns a promise of the data
  * @param render receives the data and fills the container

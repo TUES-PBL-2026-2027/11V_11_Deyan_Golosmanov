@@ -28,7 +28,9 @@ function introduction() {
 }
 
 function loginForm(showRegistration) {
-  const username = element("input", { name: "username", autocomplete: "username", autocapitalize: "none", required: true });
+  const username = element("input", {
+    name: "username", autocomplete: "username", autocapitalize: "none", required: true,
+  });
   const password = element("input", {
     name: "password", type: "password", autocomplete: "current-password", required: true,
   });
@@ -69,7 +71,8 @@ function registrationForm(showLogin) {
     heading: "Create an account",
     fields: [
       field("Username", username,
-        `${limits.USERNAME_MIN_LENGTH}-${limits.USERNAME_MAX_LENGTH} letters, digits, _ or . Friends find you by this name.`),
+        `${limits.USERNAME_MIN_LENGTH}-${limits.USERNAME_MAX_LENGTH} letters, digits, _ or . `
+          + "Friends find you by this name."),
       field("Email", email, "Never shown to other users."),
       field("Password", password, `At least ${limits.PASSWORD_MIN_LENGTH} characters.`),
     ],
