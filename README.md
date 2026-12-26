@@ -89,10 +89,15 @@ Docker, `k3d` and `kubectl`.
    kubectl apply -f k8s/setup
    ```
 
-2. Create the Secret. Copy the example, set a database password and your TMDB key in the copy, and apply it:
+2. Copy the example of the Secret:
 
    ```bash
    cp k8s/secret.example.yaml k8s/secret.yaml
+   ```
+
+   Open `k8s/secret.yaml`, set a database password and your TMDB key, and only then apply it:
+
+   ```bash
    kubectl apply -f k8s/secret.yaml
    ```
 
@@ -129,7 +134,6 @@ kubectl get pods                      # what is running
 kubectl describe pod db-0             # details and events of one pod
 kubectl logs deployment/api           # log of the API
 kubectl delete pod db-0               # Kubernetes starts a new database pod with the same data
-kubectl rollout undo deployment/api   # back to the previous version
 ```
 
 ## CI/CD
@@ -151,9 +155,13 @@ flowchart LR
 
 Pull requests run only the tests.
 
+To go back to an older version, open its run in the Actions tab and choose "Re-run all jobs", or push a
+`git revert`. `kubectl rollout undo` works only while the old image is still in the cluster, because the login for
+the private images ends together with the pipeline run.
+
 The first two jobs run on GitHub's computers. **deploy** runs on a self-hosted runner next to the local cluster. The
 runner is a container that cannot see the files of the computer. Start it after the cluster, with the
-[GitHub CLI](https://cli.github.com) logged in as an admin of the repository:
+[GitHub CLI](https://cli.github.com) logged in as an admin of the repository. It needs Linux on an x86-64 processor:
 
 ```bash
 ./runner/start.sh
