@@ -74,6 +74,9 @@ jobs:
     needs: images
     # The runner from the runner/ folder. It has kubectl and access to the sceneit namespace.
     runs-on: [self-hosted, sceneit]
+    permissions:
+      contents: read
+      packages: read
     # Two deployments never run at the same time.
     concurrency: deploy
     defaults:
@@ -83,6 +86,16 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v7
+
+      # The token works only while this job runs, which is enough to download the images of this commit.
+      - name: Let the cluster download the private images
+        env:
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          kubectl create secret docker-registry ghcr-login --docker-server=ghcr.io \
+            --docker-username="$REGISTRY_USER" --docker-password="$REGISTRY_TOKEN" \
+            --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Apply the manifests with the images of this commit
         run: kubectl kustomize k8s | sed "s/:latest$/:${GITHUB_SHA}/" | kubectl apply -f -

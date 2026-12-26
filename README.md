@@ -99,9 +99,13 @@ Docker, `k3d` and `kubectl`.
    `k8s/secret.yaml` is in `.gitignore`. PostgreSQL uses the password only when it creates the database, so
    changing it later in this file is not enough.
 
-3. Start SceneIt and wait until it is ready:
+3. Build the images, copy them into the cluster and start SceneIt:
 
    ```bash
+   docker build -t ghcr.io/tues-pbl-2026-2027/sceneit-api:latest .
+   docker build -t ghcr.io/tues-pbl-2026-2027/sceneit-frontend:latest frontend
+   k3d image import -c sceneit ghcr.io/tues-pbl-2026-2027/sceneit-api:latest \
+     ghcr.io/tues-pbl-2026-2027/sceneit-frontend:latest
    kubectl config set-context --current --namespace=sceneit
    kubectl apply -k k8s
    kubectl rollout status deployment/api
@@ -142,7 +146,7 @@ flowchart LR
 1. **test** runs the unit tests.
 2. **images** builds the API and the frontend and pushes them to GitHub Container Registry. The tag is the commit
    SHA, so it is always clear which code is running.
-3. **deploy** applies the manifests with these images. The old pods stop only after the new ones are ready, so a
+3. **deploy** gives the cluster a short-lived login for the private images and applies the manifests with them. The old pods stop only after the new ones are ready, so a
    broken version never replaces a working one.
 
 Pull requests run only the tests.

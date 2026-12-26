@@ -1,5 +1,5 @@
 # The account the pipeline deploys with, instead of the admin account. It works only in the sceneit namespace
-# and cannot list Secrets, open a shell in a pod or delete anything.
+# and cannot read the passwords, open a shell in a pod or delete anything.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -28,6 +28,15 @@ rules:
   - apiGroups: [apps]
     resources: [deployments, statefulsets]
     verbs: [get, list, watch, create, patch]
+  # Only the login for downloading images, not the Secret with the passwords.
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [ghcr-login]
+    verbs: [get, patch]
+  # Kubernetes cannot limit "create" to one name. It does not allow reading or changing other Secrets.
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create]
   # Read only, to follow a rollout and show what went wrong.
   - apiGroups: [""]
     resources: [pods, pods/log, events]

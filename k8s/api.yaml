@@ -33,10 +33,15 @@ spec:
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
+      # The images are private. The pipeline creates this login on every run.
+      imagePullSecrets:
+        - name: ghcr-login
       containers:
         - name: api
           # The pipeline replaces "latest" with the commit it built.
           image: ghcr.io/tues-pbl-2026-2027/sceneit-api:latest
+          # A commit tag never changes, so an image that is already in the cluster is not downloaded again.
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           env:
