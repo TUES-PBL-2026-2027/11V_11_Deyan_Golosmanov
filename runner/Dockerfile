@@ -21,5 +21,5 @@ RUN useradd --uid 1001 --home-dir /runner runner \
     && chown -R runner:runner /runner
 
 USER 1001
-# start.sh registers the runner first; until then the container waits.
-CMD ["bash", "-c", "until [ -f .runner ]; do sleep 1; done; exec ./run.sh"]
+# start.sh registers the runner first and then creates this file.
+CMD ["bash", "-c", "until [ -f .registered ]; do sleep 1; done; exec ./run.sh"]

@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+# Pushes run one after another, so an older commit can never replace a newer one in the cluster.
+concurrency: ci-${{ github.ref }}
+
 permissions:
   contents: read
 
@@ -77,8 +80,6 @@ jobs:
     permissions:
       contents: read
       packages: read
-    # Two deployments never run at the same time.
-    concurrency: deploy
     defaults:
       run:
         # Stops when any command in a pipe fails.
@@ -111,4 +112,4 @@ jobs:
         run: |
           kubectl get pods
           kubectl get events --sort-by=.lastTimestamp | tail -20
-          kubectl logs deployment/api --tail=50
+          kubectl logs --selector=app=api --prefix --tail=50
