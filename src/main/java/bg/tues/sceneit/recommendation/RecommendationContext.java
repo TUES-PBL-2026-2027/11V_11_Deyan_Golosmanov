@@ -13,30 +13,22 @@ import java.util.Set;
 /**
  * Everything the recommendation scorers need about the current user and their friends.
  *
- * @param userRatings         the user's ratings by title
- * @param loggedMedia         all titles the user logged (WATCHED or WATCHLIST, rated or not)
- * @param friends             accepted friends and their ratings
- * @param genresByMedia       genres for each rated title
- * @param averagePublicRating catalog average public rating (C) on the 0-10 scale
+ * @param userRatings   the user's ratings by title
+ * @param loggedMedia   all titles the user logged (WATCHED or WATCHLIST, rated or not)
+ * @param friends       accepted friends and their ratings
+ * @param genresByMedia genres for each rated title
  */
 public record RecommendationContext(
         Map<MediaKey, Rating> userRatings,
         Set<MediaKey> loggedMedia,
         List<FriendRatings> friends,
-        Map<MediaKey, Set<Genre>> genresByMedia,
-        double averagePublicRating) {
+        Map<MediaKey, Set<Genre>> genresByMedia) {
 
     public RecommendationContext {
         Objects.requireNonNull(userRatings, "userRatings");
         Objects.requireNonNull(loggedMedia, "loggedMedia");
         Objects.requireNonNull(friends, "friends");
         Objects.requireNonNull(genresByMedia, "genresByMedia");
-        if (!Double.isFinite(averagePublicRating)
-                || averagePublicRating < 0.0
-                || averagePublicRating > ScoringConstants.PUBLIC_RATING_MAX) {
-            throw new IllegalArgumentException(
-                    "averagePublicRating must be between 0 and " + ScoringConstants.PUBLIC_RATING_MAX);
-        }
 
         userRatings = Map.copyOf(userRatings);
         loggedMedia = Set.copyOf(loggedMedia);

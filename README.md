@@ -149,8 +149,8 @@ Each candidate gets up to three opinions, each with a score from 0 to 1 and a we
 1. **Friends.** Two people have similar taste if their ratings for the same titles are close. A friend's opinion
    counts more the closer the taste is and the more titles both rated. The more trusted friends rated a title, the
    higher the weight (up to 0.6).
-2. **Public.** The TMDB rating, where a title with few votes is pulled towards the average, so that one 10/10 vote
-   does not beat thousands of 8.5 votes. Weight 0.3.
+2. **Public.** The TMDB rating, where a title with few votes is pulled towards 6.5, a typical TMDB rating, so that
+   one 10/10 vote does not beat thousands of 8.5 votes. Weight 0.3.
 3. **Genres.** Whether the user rates the genres of the title above or below their own average. Weight 0.2.
 
 The final score is the weighted average of the opinions that exist. A new user has only the public one.
@@ -160,7 +160,7 @@ The final score is the weighted average of the opinions that exist. A new user h
 | Similarity | `1 - averageDifference / 9` |
 | Trust, for `n` shared titles | `similarity * n / (n + 5)` |
 | Friend score | `(sum(trust * rating) / sum(trust) - 1) / 9`, weight `0.6 * T / (T + 1)` with `T = sum(trust)` |
-| Public score | `(v / (v + 500) * R + 500 / (v + 500) * C) / 10`, for TMDB rating `R`, `v` votes and average `C` of our stored titles |
+| Public score | `(v / (v + 500) * R + 500 / (v + 500) * 6.5) / 10`, for TMDB rating `R` and `v` votes |
 | Genre score | `0.5 + offset / 6`, where `offset` averages `(genreAverage - myAverage) * n / (n + 3)` over the genres |
 | Final score | `sum(weight * score) / sum(weight)` |
 

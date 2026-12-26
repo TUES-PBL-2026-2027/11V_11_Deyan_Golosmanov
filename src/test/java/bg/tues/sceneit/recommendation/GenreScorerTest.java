@@ -50,7 +50,7 @@ class GenreScorerTest {
 
     @Test
     void newUserWithNoRatingsProducesNoSignal() {
-        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of(), 6.5);
+        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of());
         Candidate candidate = new Candidate(CANDIDATE_KEY, "Ex Machina", Set.of(SCI_FI), null);
 
         assertThat(scorer.score(candidate, context)).isEmpty();
@@ -156,6 +156,6 @@ class GenreScorerTest {
                 genresByMedia.put(key, Set.of(group.genre()));
             }
         }
-        return new RecommendationContext(ratings, ratings.keySet(), List.of(), genresByMedia, 6.5);
+        return new RecommendationContext(ratings, ratings.keySet(), List.of(), genresByMedia);
     }
 }

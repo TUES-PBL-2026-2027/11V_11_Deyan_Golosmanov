@@ -17,6 +17,8 @@ class PublicScorerTest {
 
     private static final double TOLERANCE = 0.001;
     private static final MediaKey MOVIE_KEY = new MediaKey(10, MediaType.MOVIE);
+    private static final RecommendationContext EMPTY_CONTEXT =
+            new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of());
 
     private final PublicScorer scorer = new PublicScorer();
 
@@ -24,11 +26,10 @@ class PublicScorerTest {
     void bayesianRatingMatchesTaskTableExample() {
         PublicRating publicRating = new PublicRating(8.0, 500);
         Candidate candidate = new Candidate(MOVIE_KEY, "Dune", Set.of(), publicRating);
-        RecommendationContext context = contextWithAverage(6.5);
 
-        assertThat(scorer.bayesianRating(publicRating, 6.5)).isCloseTo(7.25, within(TOLERANCE));
+        assertThat(scorer.bayesianRating(publicRating)).isCloseTo(7.25, within(TOLERANCE));
 
-        Signal signal = scorer.score(candidate, context).orElseThrow();
+        Signal signal = scorer.score(candidate, EMPTY_CONTEXT).orElseThrow();
         assertThat(signal.score()).isCloseTo(0.725, within(TOLERANCE));
         assertThat(signal.weight()).isCloseTo(0.3, within(TOLERANCE));
         assertThat(signal.reasons()).containsExactly("8.0 on TMDB");
@@ -40,7 +41,7 @@ class PublicScorerTest {
         Locale.setDefault(Locale.GERMANY);
         try {
             Candidate candidate = new Candidate(MOVIE_KEY, "Interstellar", Set.of(), new PublicRating(8.4, 2500));
-            Signal signal = scorer.score(candidate, contextWithAverage(6.5)).orElseThrow();
+            Signal signal = scorer.score(candidate, EMPTY_CONTEXT).orElseThrow();
 
             assertThat(signal.reasons()).containsExactly("8.4 on TMDB");
         } finally {
@@ -52,30 +53,25 @@ class PublicScorerTest {
     void zeroVotesProducesNoSignal() {
         Candidate candidate = new Candidate(MOVIE_KEY, "Unreleased", Set.of(), new PublicRating(9.0, 0));
 
-        assertThat(scorer.score(candidate, contextWithAverage(6.5))).isEmpty();
+        assertThat(scorer.score(candidate, EMPTY_CONTEXT)).isEmpty();
     }
 
     @Test
     void nullPublicRatingProducesNoSignal() {
         Candidate candidate = new Candidate(MOVIE_KEY, "Unknown Rating", Set.of(), null);
 
-        assertThat(scorer.score(candidate, contextWithAverage(6.5))).isEmpty();
+        assertThat(scorer.score(candidate, EMPTY_CONTEXT)).isEmpty();
     }
 
     @Test
-    void fewVotesPullScoreTowardCatalogAverageWhileManyVotesTrustTmdbAverage() {
-        RecommendationContext context = contextWithAverage(6.5);
+    void fewVotesPullScoreTowardTypicalRatingWhileManyVotesTrustTmdbAverage() {
         Candidate fewVotes = new Candidate(MOVIE_KEY, "Indie Gem", Set.of(), new PublicRating(9.0, 10));
         Candidate manyVotes = new Candidate(new MediaKey(11, MediaType.MOVIE), "Classic", Set.of(), new PublicRating(9.0, 5000));
 
-        double fewVotesScore = scorer.score(fewVotes, context).orElseThrow().score();
-        double manyVotesScore = scorer.score(manyVotes, context).orElseThrow().score();
+        double fewVotesScore = scorer.score(fewVotes, EMPTY_CONTEXT).orElseThrow().score();
+        double manyVotesScore = scorer.score(manyVotes, EMPTY_CONTEXT).orElseThrow().score();
 
         assertThat(fewVotesScore).isLessThan(0.70);
         assertThat(manyVotesScore).isGreaterThan(0.87);
-    }
-
-    private static RecommendationContext contextWithAverage(double averagePublicRating) {
-        return new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of(), averagePublicRating);
     }
 }

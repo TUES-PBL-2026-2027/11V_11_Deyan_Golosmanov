@@ -22,7 +22,7 @@ public class PublicScorer implements Scorer {
             return Optional.empty();
         }
 
-        double adjustedRating = bayesianRating(publicRating, context.averagePublicRating());
+        double adjustedRating = bayesianRating(publicRating);
         double normalizedScore = Math.clamp(
                 adjustedRating / ScoringConstants.PUBLIC_RATING_MAX,
                 ScoringConstants.MIN_SCORE,
@@ -32,10 +32,10 @@ public class PublicScorer implements Scorer {
         return Optional.of(new Signal(normalizedScore, ScoringConstants.PUBLIC_WEIGHT, List.of(reason)));
     }
 
-    double bayesianRating(PublicRating publicRating, double averagePublicRating) {
+    double bayesianRating(PublicRating publicRating) {
         double votes = publicRating.voteCount();
         double minVotes = ScoringConstants.PUBLIC_MIN_VOTES;
         return (votes / (votes + minVotes)) * publicRating.average()
-                + (minVotes / (votes + minVotes)) * averagePublicRating;
+                + (minVotes / (votes + minVotes)) * ScoringConstants.TYPICAL_PUBLIC_RATING;
     }
 }

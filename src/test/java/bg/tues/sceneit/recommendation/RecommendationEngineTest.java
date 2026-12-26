@@ -40,7 +40,7 @@ class RecommendationEngineTest {
 
         Candidate candidate = new Candidate(candidateKey, "Arrival", Set.of(), new PublicRating(8.0, 500));
         RecommendationContext context = new RecommendationContext(
-                myRatings, myRatings.keySet(), List.of(new FriendRatings("Ivan", ivanRatings)), Map.of(), 6.5);
+                myRatings, myRatings.keySet(), List.of(new FriendRatings("Ivan", ivanRatings)), Map.of());
 
         List<Recommendation> results = engine.recommend(List.of(candidate), context);
 
@@ -74,7 +74,7 @@ class RecommendationEngineTest {
 
         Candidate candidate = new Candidate(candidateKey, "Interstellar", Set.of(SCI_FI), new PublicRating(8.4, 500));
         RecommendationContext context = new RecommendationContext(
-                myRatings, myRatings.keySet(), List.of(new FriendRatings("Ivan", ivanRatings)), genresByMedia, 6.5);
+                myRatings, myRatings.keySet(), List.of(new FriendRatings("Ivan", ivanRatings)), genresByMedia);
 
         Recommendation recommendation = engine.recommend(List.of(candidate), context).getFirst();
 
@@ -99,7 +99,7 @@ class RecommendationEngineTest {
         Candidate candidate = new Candidate(candidateKey, "Dune", Set.of(SCI_FI), new PublicRating(8.0, 500));
         FriendRatings friend = new FriendRatings("Ivan", Map.of(candidateKey, new Rating(10)));
         RecommendationContext context = new RecommendationContext(
-                Map.of(), Set.of(), List.of(friend), Map.of(), 6.5);
+                Map.of(), Set.of(), List.of(friend), Map.of());
 
         List<Recommendation> results = engine.recommend(List.of(candidate), context);
 
@@ -126,8 +126,7 @@ class RecommendationEngineTest {
                 Map.of(watchedRated, new Rating(9)),
                 Set.of(watchedRated, watchedUnrated, watchlist),
                 List.of(),
-                Map.of(),
-                6.5);
+                Map.of());
 
         List<Recommendation> results = engine.recommend(candidates, context);
 
@@ -136,7 +135,7 @@ class RecommendationEngineTest {
 
     @Test
     void emptyCandidatesProducesEmptyResults() {
-        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of(), 6.5);
+        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of());
 
         assertThat(engine.recommend(List.of(), context)).isEmpty();
     }
@@ -146,7 +145,7 @@ class RecommendationEngineTest {
         Candidate noData = new Candidate(new MediaKey(1, MediaType.MOVIE), "No Data", Set.of(), null);
         Candidate zeroVotes = new Candidate(new MediaKey(2, MediaType.MOVIE), "No Votes", Set.of(SCI_FI), new PublicRating(9.0, 0));
         Candidate valid = new Candidate(new MediaKey(3, MediaType.MOVIE), "Valid", Set.of(), new PublicRating(7.5, 300));
-        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of(), 6.5);
+        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of());
 
         List<Recommendation> results = engine.recommend(List.of(noData, zeroVotes, valid), context);
 
@@ -158,7 +157,7 @@ class RecommendationEngineTest {
         MediaKey key = new MediaKey(42, MediaType.MOVIE);
         Candidate first = new Candidate(key, "Arrival", Set.of(), new PublicRating(8.0, 500));
         Candidate duplicate = new Candidate(key, "Arrival", Set.of(), new PublicRating(8.0, 500));
-        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of(), 6.5);
+        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of());
 
         List<Recommendation> results = engine.recommend(List.of(first, duplicate), context);
 
@@ -177,7 +176,7 @@ class RecommendationEngineTest {
         Candidate duneMovieHighId = new Candidate(new MediaKey(20, MediaType.MOVIE), "Dune", Set.of(), equal);
         Candidate duneShow = new Candidate(new MediaKey(5, MediaType.SHOW), "Dune", Set.of(), equal);
 
-        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of(), 6.5);
+        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of());
 
         List<Candidate> forward = List.of(duneShow, duneMovieHighId, alpha, highest, duneMovieLowId);
         List<Candidate> reversed = forward.reversed();
@@ -202,7 +201,7 @@ class RecommendationEngineTest {
 
         RecommendationEngine customEngine = new RecommendationEngine(List.of(strongFake, silentFake, weakFake));
         Candidate candidate = new Candidate(new MediaKey(7, MediaType.MOVIE), "Test Movie", Set.of(), null);
-        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of(), 6.5);
+        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of());
 
         List<Recommendation> results = customEngine.recommend(List.of(candidate), context);
 
@@ -223,7 +222,7 @@ class RecommendationEngineTest {
 
     @Test
     void rejectsNullInputs() {
-        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of(), 6.5);
+        RecommendationContext context = new RecommendationContext(Map.of(), Set.of(), List.of(), Map.of());
         List<Candidate> candidatesWithNull = new ArrayList<>();
         candidatesWithNull.add(null);
 

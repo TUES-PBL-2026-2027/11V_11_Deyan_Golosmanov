@@ -73,7 +73,7 @@ class RecommendationTypesTest {
         Map<MediaKey, Set<Genre>> genresByMedia = new HashMap<>();
         genresByMedia.put(MOVIE_KEY, titleGenres);
 
-        RecommendationContext context = new RecommendationContext(myRatings, logged, friends, genresByMedia, 6.5);
+        RecommendationContext context = new RecommendationContext(myRatings, logged, friends, genresByMedia);
 
         myRatings.clear();
         logged.clear();
@@ -88,28 +88,20 @@ class RecommendationTypesTest {
         assertThat(context.hasLogged(MOVIE_KEY)).isTrue();
     }
 
-    @ParameterizedTest
-    @ValueSource(doubles = {-0.1, 10.1, Double.NaN, Double.POSITIVE_INFINITY})
-    void contextRejectsOutOfRangeAveragePublicRating(double averagePublicRating) {
-        assertThatThrownBy(() -> new RecommendationContext(
-                Map.of(), Set.of(), List.of(), Map.of(), averagePublicRating))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
-
     @Test
     void contextRejectsNullCollectionsAndNullGenreSets() {
-        assertThatThrownBy(() -> new RecommendationContext(null, Set.of(), List.of(), Map.of(), 6.5))
+        assertThatThrownBy(() -> new RecommendationContext(null, Set.of(), List.of(), Map.of()))
                 .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new RecommendationContext(Map.of(), null, List.of(), Map.of(), 6.5))
+        assertThatThrownBy(() -> new RecommendationContext(Map.of(), null, List.of(), Map.of()))
                 .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new RecommendationContext(Map.of(), Set.of(), null, Map.of(), 6.5))
+        assertThatThrownBy(() -> new RecommendationContext(Map.of(), Set.of(), null, Map.of()))
                 .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new RecommendationContext(Map.of(), Set.of(), List.of(), null, 6.5))
+        assertThatThrownBy(() -> new RecommendationContext(Map.of(), Set.of(), List.of(), null))
                 .isInstanceOf(NullPointerException.class);
 
         Map<MediaKey, Set<Genre>> genresWithNullValue = new HashMap<>();
         genresWithNullValue.put(MOVIE_KEY, null);
-        assertThatThrownBy(() -> new RecommendationContext(Map.of(), Set.of(), List.of(), genresWithNullValue, 6.5))
+        assertThatThrownBy(() -> new RecommendationContext(Map.of(), Set.of(), List.of(), genresWithNullValue))
                 .isInstanceOf(NullPointerException.class);
     }
 

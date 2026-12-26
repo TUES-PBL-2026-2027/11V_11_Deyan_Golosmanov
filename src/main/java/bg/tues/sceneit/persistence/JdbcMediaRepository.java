@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalDouble;
 
 /**
  * Stores titles in the {@code media}, {@code genres} and {@code media_genres} tables.
@@ -54,8 +53,6 @@ public class JdbcMediaRepository implements MediaRepository {
             INSERT INTO media_genres (media_id, genre_id)
             SELECT :mediaId, id FROM genre
             """;
-    private static final String AVERAGE_PUBLIC_RATING =
-            "SELECT AVG(tmdb_vote_average)::float8 AS average FROM media WHERE tmdb_vote_count > 0";
 
     private static final MediaRowMapper MEDIA_ROW_MAPPER = new MediaRowMapper();
 
@@ -80,15 +77,6 @@ public class JdbcMediaRepository implements MediaRepository {
         long mediaId = saveMedia(media);
         replaceGenres(mediaId, media.info().genres());
         return findByKey(media.key()).orElseThrow();
-    }
-
-    @Override
-    public OptionalDouble averagePublicRating() {
-        Double average = jdbcClient.sql(AVERAGE_PUBLIC_RATING)
-                .query((resultSet, rowNumber) -> resultSet.getObject("average", Double.class))
-                .list()
-                .getFirst();
-        return average == null ? OptionalDouble.empty() : OptionalDouble.of(average);
     }
 
     private long saveMedia(Media media) {

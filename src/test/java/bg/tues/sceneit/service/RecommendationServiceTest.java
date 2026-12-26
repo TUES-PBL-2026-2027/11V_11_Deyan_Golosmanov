@@ -44,7 +44,7 @@ class RecommendationServiceTest {
         social = new SocialFixture();
         catalog = new FakeMediaCatalog(List.of());
         service = new RecommendationService(
-                social.friendshipService, social.logs, social.media, new CatalogSuggestions(catalog),
+                social.friendshipService, social.logs, new CatalogSuggestions(catalog),
                 new RecommendationEngine(List.of(new FriendScorer(), new PublicScorer(), new GenreScorer())));
         deyan = social.addUser("deyan");
         ivan = social.addUser("ivan");
@@ -103,10 +103,18 @@ class RecommendationServiceTest {
     }
 
     @Test
-    void defaultAverageIsUsedWhenNoStoredTitleHasVotes() {
-        catalog.setPopular(ARRIVAL);
+    void wellRatedTitlesInOurDatabaseDoNotLiftLittleKnownOnes() {
+        Media poorlyRated = TestMedia.movie(6, "Revenge", new PublicRating(5.2, 100));
+        Media classic = TestMedia.movie(7, "The Godfather", new PublicRating(8.7, 20_000));
+        social.watched(ivan, classic, 10);
+        catalog.setPopular(poorlyRated, ARRIVAL);
 
-        assertThat(service.recommendFor(deyan.id()).getFirst().score()).isCloseTo(0.725, within(TOLERANCE));
+        List<Recommendation> recommendations = service.recommendFor(deyan.id());
+
+        assertThat(recommendations).extracting(Recommendation::key)
+                .containsExactly(ARRIVAL.key(), poorlyRated.key());
+        assertThat(recommendations.getFirst().score()).isCloseTo(0.725, within(TOLERANCE));
+        assertThat(recommendations.getLast().score()).isLessThan(0.65);
     }
 
     @Test

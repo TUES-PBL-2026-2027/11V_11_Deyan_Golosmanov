@@ -3,15 +3,12 @@ package bg.tues.sceneit.support;
 import bg.tues.sceneit.domain.Media;
 import bg.tues.sceneit.domain.MediaKey;
 import bg.tues.sceneit.domain.Movie;
-import bg.tues.sceneit.domain.PublicRating;
 import bg.tues.sceneit.domain.Show;
 import bg.tues.sceneit.repository.MediaRepository;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.OptionalDouble;
 
 /**
  * Keeps titles in a map so service tests run without a database.
@@ -35,16 +32,6 @@ public class InMemoryMediaRepository implements MediaRepository {
         };
         media.put(saved.key(), saved);
         return saved;
-    }
-
-    @Override
-    public OptionalDouble averagePublicRating() {
-        return media.values().stream()
-                .map(title -> title.info().publicRating())
-                .filter(Objects::nonNull)
-                .filter(rating -> rating.voteCount() > 0)
-                .mapToDouble(PublicRating::average)
-                .average();
     }
 
     public int size() {

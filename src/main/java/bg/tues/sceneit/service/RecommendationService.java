@@ -12,8 +12,6 @@ import bg.tues.sceneit.recommendation.FriendRatings;
 import bg.tues.sceneit.recommendation.Recommendation;
 import bg.tues.sceneit.recommendation.RecommendationContext;
 import bg.tues.sceneit.recommendation.RecommendationEngine;
-import bg.tues.sceneit.recommendation.ScoringConstants;
-import bg.tues.sceneit.repository.MediaRepository;
 import bg.tues.sceneit.repository.WatchLogRepository;
 import org.springframework.stereotype.Service;
 
@@ -33,18 +31,15 @@ public class RecommendationService {
 
     private final FriendshipService friendshipService;
     private final WatchLogRepository watchLogRepository;
-    private final MediaRepository mediaRepository;
     private final CatalogSuggestions catalogSuggestions;
     private final RecommendationEngine recommendationEngine;
 
     public RecommendationService(FriendshipService friendshipService,
                                  WatchLogRepository watchLogRepository,
-                                 MediaRepository mediaRepository,
                                  CatalogSuggestions catalogSuggestions,
                                  RecommendationEngine recommendationEngine) {
         this.friendshipService = friendshipService;
         this.watchLogRepository = watchLogRepository;
-        this.mediaRepository = mediaRepository;
         this.catalogSuggestions = catalogSuggestions;
         this.recommendationEngine = recommendationEngine;
     }
@@ -88,10 +83,7 @@ public class RecommendationService {
                 .toList();
         Map<MediaKey, Set<Genre>> genresByTitle = ownLogs.stream()
                 .collect(Collectors.toMap(log -> log.media().key(), log -> Set.copyOf(log.media().info().genres())));
-        double averagePublicRating = mediaRepository.averagePublicRating()
-                .orElse(ScoringConstants.DEFAULT_AVERAGE_PUBLIC_RATING);
-        return new RecommendationContext(
-                ratingsByTitle(ownLogs), logged, friendRatings, genresByTitle, averagePublicRating);
+        return new RecommendationContext(ratingsByTitle(ownLogs), logged, friendRatings, genresByTitle);
     }
 
     private Candidate toCandidate(Media media) {

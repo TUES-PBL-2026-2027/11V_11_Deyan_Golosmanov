@@ -180,6 +180,6 @@ class FriendScorerTest {
     }
 
     private static RecommendationContext contextWith(Map<MediaKey, Rating> userRatings, List<FriendRatings> friends) {
-        return new RecommendationContext(userRatings, userRatings.keySet(), friends, Map.of(), 6.5);
+        return new RecommendationContext(userRatings, userRatings.keySet(), friends, Map.of());
     }
 }
