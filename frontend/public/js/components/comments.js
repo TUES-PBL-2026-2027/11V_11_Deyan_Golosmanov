@@ -1,5 +1,5 @@
 import { addComment, deleteComment, getComments } from "../api.js";
-import { element } from "../dom.js";
+import { element, restoreFocus } from "../dom.js";
 import { countLabel, formatTimeAgo } from "../format.js";
 import { COMMENT_MAX_LENGTH } from "../limits.js";
 import { getUser } from "../session.js";
@@ -14,7 +14,7 @@ import { showLoaded } from "./loading.js";
  * @param commentCount the number for the button, or null if it is not known yet
  */
 export function commentsSection(logId, commentCount = null) {
-  const panel = element("div", { className: "comments-panel", hidden: true });
+  const panel = element("div", { className: "comments-panel", hidden: true, tabIndex: -1 });
   const toggle = element("button", { type: "button", className: "button button-quiet", ariaExpanded: "false" });
   const showCount = (count) => {
     toggle.textContent = count === null ? "Comments" : countLabel(count, "comment");
@@ -35,7 +35,11 @@ export function commentsSection(logId, commentCount = null) {
 function renderComments(panel, logId, comments, showCount) {
   const list = element("ul", { className: "comment-list" });
   const updateCount = () => showCount(list.children.length);
-  const addToList = (comment) => list.append(commentItem(comment, updateCount));
+  const afterDelete = () => {
+    updateCount();
+    restoreFocus(panel);
+  };
+  const addToList = (comment) => list.append(commentItem(comment, afterDelete));
 
   comments.forEach(addToList);
   updateCount();

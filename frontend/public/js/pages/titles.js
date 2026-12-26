@@ -7,7 +7,7 @@ import { logForm } from "../components/logForm.js";
 import { logSummary } from "../components/logSummary.js";
 import { showNotice } from "../components/notice.js";
 import { titleCard } from "../components/titleCard.js";
-import { element } from "../dom.js";
+import { element, restoreFocus } from "../dom.js";
 
 const TABS = [
   { status: "WATCHED", label: "Watched", emptyHeading: "Nothing watched yet",
@@ -44,6 +44,7 @@ function showTab(content, logs, openTab) {
     visibleLogs.length > 0
       ? element("div", { className: "title-list" }, ...visibleLogs.map((log) => logCard(log, actions)))
       : emptyState(openTab.emptyHeading, openTab.emptyText, [{ text: "Search titles", address: "#/search" }]));
+  restoreFocus(content.querySelector("[aria-pressed=true]"));
 }
 
 function tabButtons(logs, openTab, onOpen) {
@@ -61,6 +62,7 @@ function logCard(log, actions) {
 
   function showDetails() {
     details.replaceChildren(logSummary(log), logButtons(log, showForm, actions.onDeleted));
+    restoreFocus(details.querySelector("button"));
   }
 
   function showForm(status) {

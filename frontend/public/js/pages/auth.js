@@ -1,7 +1,7 @@
 import { login, register } from "../api.js";
 import { onSubmit } from "../components/busy.js";
 import { field, formError } from "../components/field.js";
-import { element } from "../dom.js";
+import { element, restoreFocus } from "../dom.js";
 import * as limits from "../limits.js";
 import { setUser } from "../session.js";
 
@@ -10,8 +10,12 @@ export function renderAuthPage(container) {
   const formBox = element("div", { className: "auth-form" });
   container.append(element("div", { className: "auth" }, introduction(), formBox));
 
-  const showLogin = () => formBox.replaceChildren(loginForm(showRegistration));
-  const showRegistration = () => formBox.replaceChildren(registrationForm(showLogin));
+  const showForm = (form) => {
+    formBox.replaceChildren(form);
+    restoreFocus(form.querySelector("input"));
+  };
+  const showLogin = () => showForm(loginForm(showRegistration));
+  const showRegistration = () => showForm(registrationForm(showLogin));
   showLogin();
 }
 

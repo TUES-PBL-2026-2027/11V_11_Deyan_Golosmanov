@@ -9,7 +9,7 @@ import { poster } from "./poster.js";
  * @param extras elements below the details, for example a rating or buttons
  */
 export function titleCard({ media, length = null, byline = null, extras = [] }) {
-  return element("article", { className: "title-card" },
+  return element("article", { className: "title-card", tabIndex: -1 },
     poster(media),
     element("div", { className: "title-body" },
       byline,

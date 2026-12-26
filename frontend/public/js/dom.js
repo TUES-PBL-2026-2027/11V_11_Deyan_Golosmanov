@@ -11,3 +11,13 @@ export function element(tag, properties = {}, ...children) {
   node.append(...children.filter((child) => child !== null));
   return node;
 }
+
+/**
+ * Call this after replacing a part of the page. If the focused button was in the old part, the browser has dropped
+ * the focus and keyboard users would start again from the top, so the target gets it. Otherwise nothing changes.
+ */
+export function restoreFocus(target) {
+  if (document.activeElement === document.body) {
+    target.focus({ preventScroll: true });
+  }
+}

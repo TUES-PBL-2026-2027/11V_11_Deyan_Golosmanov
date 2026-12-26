@@ -1,4 +1,4 @@
-import { element } from "../dom.js";
+import { element, restoreFocus } from "../dom.js";
 import { formatTimeAgo } from "../format.js";
 import { runOnce } from "./busy.js";
 import { commentsSection } from "./comments.js";
@@ -25,9 +25,13 @@ export function showFeedList(container, loadPage, renderEmpty) {
     // A log added in the meantime pushes older ones onto the next page, where they would appear a second time.
     const newEntries = entries.filter((entry) => !shownLogIds.has(entry.log.id));
     newEntries.forEach((entry) => shownLogIds.add(entry.log.id));
-    list.append(...newEntries.map(feedCard));
+    const cards = newEntries.map(feedCard);
+    list.append(...cards);
     moreButton.hidden = entries.length < PAGE_SIZE;
     nextPage++;
+    if (cards.length > 0) {
+      restoreFocus(cards[0]);
+    }
   }
 
   moreButton.onclick = () => runOnce(moreButton, async () => showPage(await loadPage(nextPage)));

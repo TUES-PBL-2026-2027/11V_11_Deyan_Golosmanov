@@ -4,12 +4,15 @@ import { confirmButton } from "../components/confirmButton.js";
 import { field, formError } from "../components/field.js";
 import { showLoaded } from "../components/loading.js";
 import { showNotice } from "../components/notice.js";
-import { element } from "../dom.js";
+import { element, restoreFocus } from "../dom.js";
 import { USERNAME_MAX_LENGTH } from "../limits.js";
 
 export function renderFriendsPage(container) {
-  const lists = element("div", { className: "friend-lists" });
-  const reload = () => showLoaded(lists, loadLists, (data) => lists.append(...friendSections(data, reload)));
+  const lists = element("div", { className: "friend-lists", tabIndex: -1 });
+  const reload = () => showLoaded(lists, loadLists, (data) => {
+    lists.append(...friendSections(data, reload));
+    restoreFocus(lists);
+  });
   container.append(element("h1", {}, "Friends"), requestForm(reload), lists);
   reload();
 }
