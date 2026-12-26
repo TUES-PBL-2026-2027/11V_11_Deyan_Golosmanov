@@ -9,9 +9,11 @@ const HTTP_NOT_FOUND = 404;
  *
  * @param load returns a promise of the data
  * @param render receives the data and fills the container
+ * @param placeholder what stands in the container until the data arrives
  */
-export async function showLoaded(container, load, render) {
-  container.replaceChildren(loadingSign());
+export async function showLoaded(container, load, render, placeholder = loadingSign()) {
+  container.replaceChildren(placeholder);
+  container.ariaBusy = "true";
   let data;
   try {
     data = await load();
@@ -19,8 +21,10 @@ export async function showLoaded(container, load, render) {
     if (!(error instanceof ApiError)) {
       throw error;
     }
-    container.replaceChildren(loadError(error, () => showLoaded(container, load, render)));
+    container.replaceChildren(loadError(error, () => showLoaded(container, load, render, placeholder)));
     return;
+  } finally {
+    container.ariaBusy = null;
   }
   // The user may have opened another page or started a newer search while this one was loading.
   if (container.isConnected) {

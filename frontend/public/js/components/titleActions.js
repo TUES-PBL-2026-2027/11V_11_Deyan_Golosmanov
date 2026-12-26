@@ -1,63 +1,67 @@
-import { createLog } from "../api.js";
-import { element } from "../dom.js";
-import { RATING_MAX } from "../limits.js";
+import { element, restoreFocus } from "../dom.js";
+import { describeLog } from "../format.js";
+import { deleteLog, findMyLog, saveLog } from "../myLogs.js";
+import { PAGE_RESTORED_EVENT } from "../page.js";
 import { runOnce } from "./busy.js";
-import { logForm } from "./logForm.js";
+import { openLogDialog } from "./logDialog.js";
 import { showNotice } from "./notice.js";
 
-const WATCHLIST_ENTRY = { status: "WATCHLIST", rating: null, watchedAt: null, comment: null };
+const EMPTY_WATCHLIST_ENTRY = { status: "WATCHLIST", rating: null, watchedAt: null, comment: null };
 
 /**
- * The "Watched" and "Watchlist" buttons for a title found by search or recommended.
+ * The buttons for what the user can do with a title: say they watched it, or keep it for later.
  *
- * @param existingLog the user's own log of this title, or null. Logging a title again replaces the old log,
- *     so a title that is already logged is edited instead, with its old values in the form.
+ * @param onChange called after the user's log of this title was saved or deleted
  */
-export function titleActions(media, existingLog = null) {
-  const box = element("div", { className: "title-actions" });
-  let log = existingLog;
+export function titleActions(media, onChange = () => {}) {
+  const box = element("div", { className: "title-actions shows-my-logs" });
+  let removedNote = null;
 
   function showButtons() {
-    const watchedButton = element("button",
-      { type: "button", className: log ? "button" : "button button-main", onclick: showForm },
-      log?.status === "WATCHED" ? "Edit my log" : "Watched");
-    const children = log
-      ? [element("p", { className: "log-state" }, describeState(log)), watchedButton]
-      : [watchedButton, watchlistButton()];
-    box.replaceChildren(...children);
+    const log = findMyLog(media);
+    box.replaceChildren(...(log?.status === "WATCHED"
+      ? [element("p", { className: "log-state" }, describeLog(log)), watchedButton("Edit", log)]
+      : [watchedButton("Seen it", log), watchlistButton(log)]));
   }
 
-  function watchlistButton() {
-    const button = element("button", { type: "button", className: "button" }, "Watchlist");
+  function showChange(text) {
+    showButtons();
+    restoreFocus(box.querySelector("button"));
+    showNotice(`${media.title}: ${text}`);
+    onChange();
+  }
+
+  function watchedButton(text, log) {
+    const onSaved = (savedLog) => showChange(describeLog(savedLog));
+    return element("button", {
+      type: "button",
+      className: "button button-watched",
+      ariaLabel: `${text}: ${media.title}`,
+      onclick: () => openLogDialog({ media, log, status: "WATCHED", onSaved }),
+    }, text);
+  }
+
+  // One button for both directions. A note comes back if the user removes the title by mistake.
+  function watchlistButton(log) {
+    const button = element("button", {
+      type: "button",
+      className: "button button-watchlist",
+      ariaPressed: String(log !== null),
+      ariaLabel: `Watchlist: ${media.title}`,
+    }, "Watchlist");
     button.onclick = () => runOnce(button, async () => {
-      showSaved(await createLog(media, WATCHLIST_ENTRY));
+      if (log) {
+        await deleteLog(log);
+        removedNote = log.comment;
+        showChange("Removed from your watchlist");
+      } else {
+        showChange(describeLog(await saveLog(media, { ...EMPTY_WATCHLIST_ENTRY, comment: removedNote })));
+      }
     });
     return button;
   }
 
-  function showForm() {
-    box.replaceChildren(logForm({ media, log, status: "WATCHED", onSaved: showSaved, onCancel: closeForm }));
-    box.querySelector("input:checked").focus();
-  }
-
-  function showSaved(savedLog) {
-    log = savedLog;
-    closeForm();
-    showNotice(`${media.title}: ${describeState(log)}`);
-  }
-
-  function closeForm() {
-    showButtons();
-    box.querySelector("button").focus();
-  }
-
+  box.addEventListener(PAGE_RESTORED_EVENT, showButtons);
   showButtons();
   return box;
-}
-
-function describeState(log) {
-  if (log.status === "WATCHLIST") {
-    return "On your watchlist";
-  }
-  return log.rating ? `You gave it ${log.rating}/${RATING_MAX}` : "You watched it";
 }

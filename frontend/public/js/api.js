@@ -23,6 +23,7 @@ export const getCurrentUser = () => request("GET", "/users/me");
 
 // Titles and logs
 export const searchTitles = (query) => request("GET", `/search?query=${encodeURIComponent(query)}`);
+export const getTitle = ({ type, tmdbId }) => request("GET", `/titles/${type}/${tmdbId}`);
 export const getRecommendations = () => request("GET", "/recommendations");
 export const getMyLogs = () => request("GET", "/logs");
 export const createLog = (media, entry) =>

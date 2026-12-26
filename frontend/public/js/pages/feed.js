@@ -2,12 +2,13 @@ import { getFeed, getFriends } from "../api.js";
 import { emptyState } from "../components/emptyState.js";
 import { showFeedList } from "../components/feedList.js";
 import { showLoaded } from "../components/loading.js";
+import { recommendationRow } from "../components/recommendationRow.js";
 import { element } from "../dom.js";
 
 export function renderFeedPage(container) {
   const content = element("div");
-  container.append(element("h1", {}, "What your friends watched"), content);
-  showFeedList(content, getFeed, () => showEmptyFeed(content));
+  container.append(recommendationRow(), element("h1", {}, "What your friends watched"), content);
+  showFeedList(content, { loadPage: getFeed, renderEmpty: () => showEmptyFeed(content) });
 }
 
 // An empty feed has two different reasons, and each one needs another next step.

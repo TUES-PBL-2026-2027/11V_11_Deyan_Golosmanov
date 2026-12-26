@@ -1,13 +1,15 @@
-import { deleteLog, getMyLogs } from "../api.js";
-import { commentsSection } from "../components/comments.js";
-import { confirmButton } from "../components/confirmButton.js";
+import { titleAddress } from "../addresses.js";
 import { emptyState } from "../components/emptyState.js";
 import { showLoaded } from "../components/loading.js";
-import { logForm } from "../components/logForm.js";
-import { logSummary } from "../components/logSummary.js";
-import { showNotice } from "../components/notice.js";
-import { titleCard } from "../components/titleCard.js";
+import { posterPlaceholders } from "../components/placeholders.js";
+import { poster } from "../components/poster.js";
+import { ratingChart } from "../components/ratingChart.js";
+import { tabRow } from "../components/tabs.js";
 import { element, restoreFocus } from "../dom.js";
+import { getMyLogs, loadMyLogs } from "../myLogs.js";
+import { PAGE_RESTORED_EVENT } from "../page.js";
+
+const PLACEHOLDER_COUNT = 12;
 
 const TABS = [
   { status: "WATCHED", label: "Watched", emptyHeading: "Nothing watched yet",
@@ -16,83 +18,75 @@ const TABS = [
     emptyText: "Save titles here that you want to watch later. Only you can see this list." },
 ];
 
-/** The user's own logs in two tabs. */
+const byTitle = (one, other) => one.media.title.localeCompare(other.media.title);
+
+// The logs arrive with the last changed one first, so that order needs no sorting.
+const ORDERS = [
+  { label: "Last changed" },
+  { label: "Best rated", compare: (one, other) => (other.rating ?? 0) - (one.rating ?? 0) || byTitle(one, other) },
+  { label: "Title A-Z", compare: byTitle },
+];
+
+/** The user's own logs as a shelf of posters. A poster opens the title, where the log can be changed. */
 export function renderTitlesPage(container) {
-  const content = element("div");
+  const content = element("div", { className: "shelf-page shows-my-logs" });
   container.append(element("h1", {}, "My titles"), content);
-  showLoaded(content, getMyLogs, (logs) => showTab(content, logs, TABS[0]));
-}
 
-function showTab(content, logs, openTab) {
-  const visibleLogs = logs.filter((log) => log.status === openTab.status);
-  const showLogs = (changedLogs) => showTab(content, changedLogs, openTab);
+  let openTab = TABS[0];
+  let order = ORDERS[0];
 
-  const actions = {
-    onSaved(savedLog) {
-      // The API lists the last changed log first, so the saved one moves to the front here too.
-      showLogs([savedLog, ...logs.filter((log) => log.id !== savedLog.id)]);
-      showNotice(`${savedLog.media.title} saved`);
-    },
-    onDeleted(deletedLog) {
-      showLogs(logs.filter((log) => log.id !== deletedLog.id));
-      showNotice(`${deletedLog.media.title} deleted`);
-    },
-  };
-
-  content.replaceChildren(
-    tabButtons(logs, openTab, (tab) => showTab(content, logs, tab)),
-    visibleLogs.length > 0
-      ? element("div", { className: "title-list" }, ...visibleLogs.map((log) => logCard(log, actions)))
-      : emptyState(openTab.emptyHeading, openTab.emptyText, [{ text: "Search titles", address: "#/search" }]));
-  restoreFocus(content.querySelector("[aria-pressed=true]"));
-}
-
-function tabButtons(logs, openTab, onOpen) {
-  const buttons = TABS.map((tab) => {
-    const count = logs.filter((log) => log.status === tab.status).length;
-    return element("button",
-      { type: "button", className: "tab", ariaPressed: String(tab === openTab), onclick: () => onOpen(tab) },
-      `${tab.label} (${count})`);
-  });
-  return element("div", { className: "tabs", role: "group", ariaLabel: "Lists" }, ...buttons);
-}
-
-function logCard(log, actions) {
-  const details = element("div", { className: "log-details" });
-
-  function showDetails() {
-    details.replaceChildren(logSummary(log), logButtons(log, showForm, actions.onDeleted));
-    restoreFocus(details.querySelector("button"));
+  function show() {
+    const logs = getMyLogs();
+    const visibleLogs = logs.filter((log) => log.status === openTab.status);
+    content.replaceChildren(
+      element("div", { className: "shelf-controls" },
+        tabRow("Lists", TABS.map((tab) => ({
+          text: `${tab.label} (${logs.filter((log) => log.status === tab.status).length})`,
+          isOpen: tab === openTab,
+          onOpen() {
+            openTab = tab;
+            show();
+            restoreFocus(content.querySelector("[aria-pressed=true]"));
+          },
+        }))),
+        orderSelect(order, (newOrder) => {
+          order = newOrder;
+          show();
+          restoreFocus(content.querySelector("select"));
+        })),
+      visibleLogs.length > 0 ? shelf(visibleLogs, order) : emptyShelf(openTab));
   }
 
-  function showForm(status) {
-    details.replaceChildren(logForm({
-      media: log.media, log, status, onSaved: actions.onSaved, onCancel: showDetails,
-    }));
-    details.querySelector("input:checked, textarea").focus();
-  }
-
-  showDetails();
-  return titleCard({
-    media: log.media,
-    length: log.length,
-    extras: log.status === "WATCHED" ? [details, commentsSection(log.id)] : [details],
-  });
+  content.addEventListener(PAGE_RESTORED_EVENT, show);
+  showLoaded(content, loadMyLogs, show, posterPlaceholders("shelf", PLACEHOLDER_COUNT));
 }
 
-function logButtons(log, showForm, onDeleted) {
-  const formButton = (text, status) =>
-    element("button", { type: "button", className: "button", onclick: () => showForm(status) }, text);
-  return element("div", { className: "button-row" },
-    log.status === "WATCHLIST" ? formButton("I watched it", "WATCHED") : null,
-    formButton(log.status === "WATCHLIST" ? "Edit note" : "Edit", log.status),
-    confirmButton({
-      label: "Delete",
-      question: "Delete this title and its comments?",
-      confirmLabel: "Delete title",
-      action: async () => {
-        await deleteLog(log.id);
-        onDeleted(log);
-      },
-    }));
+function orderSelect(currentOrder, onChange) {
+  const select = element("select", { name: "order" },
+    ...ORDERS.map((order) => element("option", { selected: order === currentOrder }, order.label)));
+  select.onchange = () => onChange(ORDERS[select.selectedIndex]);
+  return element("label", { className: "order" }, element("span", {}, "Sort by"), select);
+}
+
+function shelf(logs, order) {
+  const sortedLogs = order.compare ? logs.toSorted(order.compare) : logs;
+  const ratings = logs.map((log) => log.rating).filter(Boolean);
+  return element("div", { className: "shelf-content" },
+    ratings.length > 0 ? ratingChart(ratings) : null,
+    element("ul", { className: "shelf" }, ...sortedLogs.map(shelfItem)));
+}
+
+function shelfItem({ media, rating }) {
+  return element("li", {},
+    element("a", { className: "poster-tile", href: titleAddress(media) },
+      element("span", { className: "tile-picture" }, poster(media)),
+      element("span", { className: "tile-caption" },
+        element("span", { className: "tile-name" }, media.title),
+        rating && element("span", { className: "tile-rating" },
+          String(rating), element("span", { className: "visually-hidden" }, " out of 10")))));
+}
+
+function emptyShelf(tab) {
+  return emptyState(tab.emptyHeading, tab.emptyText,
+    [{ text: "Search titles", address: "#/search" }, { text: "See recommendations", address: "#/for-you" }]);
 }

@@ -17,7 +17,7 @@ export function commentsSection(logId, commentCount = null) {
   const panel = element("div", { className: "comments-panel", hidden: true, tabIndex: -1 });
   const toggle = element("button", { type: "button", className: "button button-quiet", ariaExpanded: "false" });
   const showCount = (count) => {
-    toggle.textContent = count === null ? "Comments" : countLabel(count, "comment");
+    toggle.textContent = buttonText(count);
   };
 
   toggle.onclick = () => {
@@ -30,6 +30,13 @@ export function commentsSection(logId, commentCount = null) {
 
   showCount(commentCount);
   return element("div", { className: "comments" }, toggle, panel);
+}
+
+function buttonText(count) {
+  if (count === null) {
+    return "Comments";
+  }
+  return count === 0 ? "Comment" : countLabel(count, "comment");
 }
 
 function renderComments(panel, logId, comments, showCount) {

@@ -1,7 +1,7 @@
-import { createLog, updateLog } from "../api.js";
 import { element } from "../dom.js";
 import { today } from "../format.js";
 import { COMMENT_MAX_LENGTH } from "../limits.js";
+import { saveLog } from "../myLogs.js";
 import { onSubmit } from "./busy.js";
 import { field, formError } from "./field.js";
 import { ratingInput, readRating } from "./ratingInput.js";
@@ -27,10 +27,10 @@ export function logForm({ media, log = null, status, onSaved, onCancel }) {
   const error = formError();
   const saveButton = element("button", { className: "button button-main" }, "Save");
 
-  const form = element("form", { className: "log-form", ariaLabel: `${media.title}: my log` },
+  const form = element("form", { className: "log-form" },
     isWatched ? rating : null,
     isWatched ? field("Watched on (optional)", watchedAt) : null,
-    field(isWatched ? "Comment (optional)" : "Note (optional)", comment),
+    field(isWatched ? "What did you think? (optional)" : "Note (optional)", comment),
     error,
     element("div", { className: "button-row" },
       saveButton,
@@ -43,7 +43,7 @@ export function logForm({ media, log = null, status, onSaved, onCancel }) {
       watchedAt: isWatched ? watchedAt.value || null : null,
       comment: comment.value.trim() || null,
     };
-    onSaved(log ? await updateLog(log.id, entry) : await createLog(media, entry));
+    onSaved(await saveLog(media, entry));
   }
 
   onSubmit(form, saveButton, error, save);

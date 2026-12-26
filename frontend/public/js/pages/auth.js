@@ -21,10 +21,12 @@ export function renderAuthPage(container) {
 
 function introduction() {
   return element("div", { className: "auth-screen" },
-    element("span", { className: "leader", ariaHidden: "true" }),
-    element("div", { className: "subtitle auth-lines" },
+    element("span", { className: "leader", ariaHidden: "true" }, "9"),
+    element("div", { className: "subtitle" },
       element("p", {}, "– Was it any good?"),
-      element("p", {}, "– Nine out of ten. You have to see it.")));
+      element("p", {}, "– Nine out of ten. You have to see it.")),
+    element("p", { className: "auth-about" },
+      "Log what you watch, see what your friends thought, and get your next film from people with your taste."));
 }
 
 function loginForm(showRegistration) {
@@ -36,7 +38,7 @@ function loginForm(showRegistration) {
   });
   return accountForm({
     heading: "Log in",
-    fields: [field("Username", username), field("Password", password)],
+    fields: [field("Username", username), passwordField(password)],
     submitLabel: "Log in",
     submit: () => logIn(username.value, password.value),
     switchText: "New here?",
@@ -74,7 +76,7 @@ function registrationForm(showLogin) {
         `${limits.USERNAME_MIN_LENGTH}-${limits.USERNAME_MAX_LENGTH} letters, digits, _ or . `
           + "Friends find you by this name."),
       field("Email", email, "Never shown to other users."),
-      field("Password", password, `At least ${limits.PASSWORD_MIN_LENGTH} characters.`),
+      passwordField(password, `At least ${limits.PASSWORD_MIN_LENGTH} characters.`),
     ],
     submitLabel: "Create account",
     submit: async () => {
@@ -85,6 +87,17 @@ function registrationForm(showLogin) {
     switchLabel: "Log in",
     onSwitch: showLogin,
   });
+}
+
+/** People make fewer mistakes on a phone when they can see what they type. */
+function passwordField(input, hint) {
+  const checkbox = element("input", { type: "checkbox" });
+  checkbox.onchange = () => {
+    input.type = checkbox.checked ? "text" : "password";
+  };
+  return element("div", {},
+    field("Password", input, hint),
+    element("label", { className: "check" }, checkbox, "Show password"));
 }
 
 async function logIn(username, password) {
@@ -99,7 +112,7 @@ function accountForm({ heading, fields, submitLabel, submit, switchText, switchL
     ...fields,
     error,
     submitButton,
-    element("p", { className: "auth-switch" },
+    element("p", {},
       switchText, " ",
       element("button", { type: "button", className: "link-button", onclick: onSwitch }, switchLabel)));
 

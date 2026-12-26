@@ -14,7 +14,7 @@ export function confirmButton({ label, question, confirmLabel, action }) {
   confirm.onclick = () => runOnce(confirm, action);
 
   function ask() {
-    box.replaceChildren(element("span", { className: "confirm-question" }, question), confirm, cancel);
+    box.replaceChildren(element("span", {}, question), confirm, cancel);
     // The safe choice gets the focus, so pressing Enter twice by accident deletes nothing.
     cancel.focus();
   }

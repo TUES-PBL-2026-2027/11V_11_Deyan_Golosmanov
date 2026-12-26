@@ -1,19 +1,29 @@
+import { friendAddress } from "../addresses.js";
 import * as api from "../api.js";
+import { avatar } from "../components/avatar.js";
 import { onSubmit, runOnce } from "../components/busy.js";
 import { confirmButton } from "../components/confirmButton.js";
 import { field, formError } from "../components/field.js";
 import { showLoaded } from "../components/loading.js";
 import { showNotice } from "../components/notice.js";
+import { showRequestCount } from "../components/requestBadge.js";
 import { element, restoreFocus } from "../dom.js";
 import { USERNAME_MAX_LENGTH } from "../limits.js";
+import { getUser } from "../session.js";
 
 export function renderFriendsPage(container) {
   const lists = element("div", { className: "friend-lists", tabIndex: -1 });
   const reload = () => showLoaded(lists, loadLists, (data) => {
     lists.append(...friendSections(data, reload));
+    showRequestCount(data.incoming.length);
     restoreFocus(lists);
   });
-  container.append(element("h1", {}, "Friends"), requestForm(reload), lists);
+  container.append(
+    element("h1", {}, "Friends"),
+    element("p", { className: "lead" },
+      "Your friends can add you as ", element("strong", { className: "own-name" }, getUser().username), "."),
+    requestForm(reload),
+    lists);
   reload();
 }
 
@@ -50,7 +60,7 @@ function requestForm(onSent) {
 function friendSections({ incoming, outgoing, friends }, reload) {
   const sections = [
     section("Your friends", friends.map((friend) => friendRow(friend, reload)),
-      "No friends yet. Ask a friend for their username and send them a request."),
+      "No friends yet. Tell a friend your username, or ask for theirs and send a request."),
   ];
   if (outgoing.length > 0) {
     sections.unshift(section("Waiting for an answer", outgoing.map(outgoingRow)));
@@ -65,12 +75,12 @@ function section(heading, rows, emptyText) {
   return element("section", {},
     element("h2", {}, heading),
     rows.length > 0
-      ? element("ul", { className: "person-list" }, ...rows)
+      ? element("ul", {}, ...rows)
       : element("p", { className: "muted" }, emptyText));
 }
 
 function incomingRow(request, reload) {
-  return personRow(element("strong", {}, request.requester),
+  return personRow(request.requester, element("strong", {}, request.requester),
     actionButton("Accept", "button button-main", async () => {
       await api.acceptFriendRequest(request.id);
       showNotice(`You and ${request.requester} are now friends`);
@@ -83,11 +93,12 @@ function incomingRow(request, reload) {
 }
 
 function outgoingRow(request) {
-  return personRow(element("strong", {}, request.addressee), element("span", { className: "muted" }, "Request sent"));
+  return personRow(request.addressee, element("strong", {}, request.addressee),
+    element("span", { className: "muted" }, "Request sent"));
 }
 
 function friendRow(friend, reload) {
-  return personRow(element("a", { href: `#/friends/${friend.username}` }, friend.username),
+  return personRow(friend.username, element("a", { href: friendAddress(friend.username) }, friend.username),
     confirmButton({
       label: "Remove",
       question: `Remove ${friend.username}?`,
@@ -99,8 +110,10 @@ function friendRow(friend, reload) {
     }));
 }
 
-function personRow(name, ...actions) {
-  return element("li", { className: "person" }, name, element("div", { className: "button-row" }, ...actions));
+function personRow(username, name, ...actions) {
+  return element("li", { className: "person" },
+    element("div", { className: "person-name" }, avatar(username), name),
+    element("div", { className: "button-row" }, ...actions));
 }
 
 function actionButton(text, className, action) {

@@ -87,6 +87,15 @@ h1 {
   font-size: var(--title-large);
 }
 
+h2 a {
+  text-decoration: none;
+}
+
+h2 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+}
+
 h2 {
   font-size: var(--title-small);
 }
@@ -113,6 +122,7 @@ a {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
   color: inherit;
@@ -126,6 +136,16 @@ textarea {
 /* Focused only by the router, after a page change. */
 main:focus {
   outline: none;
+}
+
+/* For screen readers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Some components set "display", which would otherwise win over the hidden attribute. */

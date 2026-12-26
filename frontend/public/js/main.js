@@ -4,7 +4,8 @@ import { ApiError, getCurrentUser, LOGIN_REQUIRED_EVENT, logout } from "./api.js
 import { runOnce } from "./components/busy.js";
 import { showLoaded } from "./components/loading.js";
 import { showNotice } from "./components/notice.js";
-import { showCurrentPage } from "./router.js";
+import { refreshRequestCount } from "./components/requestBadge.js";
+import { forgetPages, showCurrentPage } from "./router.js";
 import { getUser, onUserChange, setUser } from "./session.js";
 
 const HTTP_UNAUTHORIZED = 401;
@@ -31,7 +32,15 @@ function showUser(user) {
   nav.hidden = !user;
   account.hidden = !user;
   accountName.textContent = user?.username ?? "";
+  forgetPages();
+  openPage();
+}
+
+function openPage() {
   showCurrentPage();
+  if (getUser()) {
+    refreshRequestCount();
+  }
 }
 
 function handleLoginRequired() {
@@ -52,6 +61,8 @@ async function logOut() {
 onUserChange(showUser);
 document.addEventListener(LOGIN_REQUIRED_EVENT, handleLoginRequired);
 logoutButton.addEventListener("click", () => runOnce(logoutButton, logOut));
-window.addEventListener("hashchange", showCurrentPage);
+window.addEventListener("hashchange", openPage);
+// The router puts the page back where the user left it. The browser would try before the content is there.
+window.history.scrollRestoration = "manual";
 
 showLoaded(main, loadUser, setUser);

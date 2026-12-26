@@ -13,10 +13,25 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .button:hover {
   border-color: var(--screen);
+}
+
+/* The empty text after the slash keeps screen readers from reading the sign. */
+.button-watchlist[aria-pressed="true"]::before {
+  content: "✓ " / "";
+}
+
+.button-watchlist[aria-pressed="false"]::before {
+  content: "+ " / "";
+}
+
+.button-watchlist[aria-pressed="true"] {
+  border-color: var(--cue);
+  color: var(--cue);
 }
 
 .button:disabled {
@@ -89,7 +104,8 @@
 }
 
 .field input,
-.field textarea {
+.field textarea,
+.order select {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
@@ -101,6 +117,21 @@
 
 .field ::placeholder {
   color: var(--dim);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  color: var(--dim);
+}
+
+.check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--cue);
 }
 
 .form-error {
@@ -121,6 +152,49 @@
 
 .inline-form .form-error {
   grid-column: 1 / -1;
+}
+
+/* A window above the page. On a phone it comes from the bottom, where the thumb is. */
+.dialog {
+  width: 100%;
+  max-width: 38rem;
+  max-height: 100dvh;
+  margin: auto auto 0;
+  padding: 1.25rem var(--gutter) calc(1.25rem + env(safe-area-inset-bottom));
+  border: 1px solid var(--line);
+  background: var(--room);
+  color: var(--screen);
+  animation: rise 0.2s ease-out;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+.dialog-head {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.dialog-head .title-details {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 48rem) {
+  .dialog {
+    margin: auto;
+    padding: 2rem;
+  }
 }
 
 .log-form,
@@ -144,7 +218,6 @@
 .rating-input {
   container-type: inline-size;
   width: 100%;
-  max-width: 30rem;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -193,6 +266,15 @@
   font: 800 1.5rem / 1 var(--title-font);
 }
 
+.rating-scale span {
+  transition: background-color 0.15s;
+}
+
+/* All numbers up to the chosen one light up, like a bar that fills. */
+.rating-scale .rating-option:has(~ .rating-option input:checked) span {
+  background: color-mix(in srgb, var(--cue) 28%, var(--seat));
+}
+
 .rating-option:hover span {
   box-shadow: inset 0 0 0 1px var(--screen);
 }
@@ -228,6 +310,17 @@
   overflow: hidden;
   aspect-ratio: 2 / 3;
   background: var(--seat);
+  text-decoration: none;
+}
+
+a.poster img,
+.poster-tile img {
+  transition: filter 0.15s;
+}
+
+a.poster:hover img,
+.poster-tile:hover img {
+  filter: brightness(1.2);
 }
 
 .poster img {
@@ -259,33 +352,56 @@
 
 .title-card {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   align-items: start;
   gap: 1rem;
   padding: 1.5rem 0;
   border-top: 1px solid var(--line);
 }
 
-.title-body,
-.log-details,
-.log-summary {
+.title-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 0.5rem;
 }
 
-.title-body > *,
-.log-details > * {
+.title-body > * {
   width: 100%;
 }
 
-.log-details {
-  gap: 1rem;
+.card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.5rem;
+}
+
+/* Open comments need the whole width, so they move below the buttons. */
+.comments:has(.comments-panel:not([hidden])) {
+  flex-basis: 100%;
 }
 
 .byline {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
   color: var(--dim);
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2em;
+  height: 2em;
+  border: 1px solid var(--control-line);
+  border-radius: 50%;
+  background: var(--seat);
+  color: var(--screen);
+  font: 800 1.25rem / 1 var(--title-font);
+  text-transform: uppercase;
 }
 
 .byline a {
@@ -293,8 +409,7 @@
   font-weight: 700;
 }
 
-.title-details,
-.log-date {
+.title-details {
   color: var(--dim);
   font-size: var(--text-small);
 }
@@ -321,10 +436,39 @@
   font-weight: 600;
 }
 
+/* On a phone the rating stands in the top corner, so that the buttons below it can use the whole width. */
+@media (max-width: 47.9375rem) {
+  .title-body {
+    grid-row: 1;
+    grid-column: 2 / -1;
+  }
+
+  .title-card > .rating {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .title-card:has(> .rating) .title-body > :not(.card-footer) {
+    padding-right: 4.75rem;
+  }
+
+  .byline .avatar {
+    font-size: 0.875rem;
+  }
+}
+
 @media (min-width: 48rem) {
   .title-card {
-    grid-template-columns: 8.5rem minmax(0, 1fr);
+    grid-template-columns: 8.5rem minmax(0, 1fr) auto;
     gap: 1.75rem;
+  }
+
+  .title-card > .rating {
+    font-size: 2rem;
+  }
+
+  .title-card > .rating .rating-value {
+    font-size: 5rem;
   }
 
   .title-list-wide {
@@ -368,7 +512,143 @@
   white-space: pre-line;
 }
 
-/* The countdown leader of old films. "--swept" says how far its hand has turned. */
+/* Posters without a card around them: a shelf that wraps, or a single row that scrolls on small screens. */
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: 1.25rem 0.75rem;
+}
+
+.poster-row {
+  display: grid;
+  grid-auto-columns: minmax(7.5rem, 1fr);
+  grid-auto-flow: column;
+  gap: 1rem;
+  overflow-x: auto;
+  /* Room for the dials, which stand out over the posters, and for the focus frame. */
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 0.25rem var(--gutter) 0.75rem;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.poster-row > * {
+  scroll-snap-align: start;
+}
+
+.poster-tile {
+  display: grid;
+  gap: 0.625rem;
+  text-decoration: none;
+}
+
+.poster-tile:hover .tile-name {
+  text-decoration: underline;
+}
+
+.tile-picture {
+  position: relative;
+  display: block;
+}
+
+.tile-picture .match-dial {
+  --size: 3.25rem;
+
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+}
+
+.tile-picture .match-label {
+  display: none;
+}
+
+.tile-caption {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tile-rating {
+  flex: none;
+  font: 800 1.75rem / 0.85 var(--title-font);
+}
+
+.tile-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.section-head a {
+  color: var(--dim);
+}
+
+.section-head a:hover {
+  color: var(--screen);
+}
+
+@media (min-width: 48rem) {
+  .shelf {
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 2rem 1.25rem;
+  }
+}
+
+/* Grey shapes while the content loads */
+
+.placeholder {
+  background: var(--seat);
+  animation: pulse 1.4s ease-in-out infinite alternate;
+}
+
+.placeholder-title {
+  max-width: 14rem;
+  height: 1.75rem;
+}
+
+.placeholder-line {
+  max-width: 20rem;
+  height: 1rem;
+}
+
+@keyframes pulse {
+  to {
+    background-color: var(--line);
+  }
+}
+
+/* The countdown leader of old films. "--swept" says how far its hand has turned. Declared as a percentage, because
+   the browser can animate only values whose type it knows. */
+
+@property --swept {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@keyframes wind {
+  from {
+    --swept: 0%;
+  }
+}
 
 .leader {
   --swept: 72%;
@@ -395,7 +675,8 @@
 .leader-loading {
   --size: 2.5rem;
 
-  animation: sweep 1.2s linear infinite;
+  /* A quick answer needs no loading sign, so it appears a little later. */
+  animation: sweep 1.2s linear infinite, appear 0.2s 0.3s backwards;
 }
 
 @keyframes sweep {
