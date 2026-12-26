@@ -8,8 +8,9 @@ SceneIt is a social web app for friends who love movies and shows. Users can:
 - get recommendations based on friends with similar taste, public ratings and favourite genres, each with
   its reasons
 
-This is a school project (TUES PBL 2026/2027). This repository contains the backend: a REST API in Java 21 and
-Spring Boot 3.5 with a PostgreSQL 16 database.
+This is a school project (TUES PBL 2026/2027). It has three parts, each in its own container: web
+pages in plain HTML, CSS and JavaScript served by nginx, a REST API in Java 21 and Spring Boot 3.5, and a
+PostgreSQL 16 database.
 
 ## Run it
 
@@ -27,19 +28,20 @@ You need Git, Docker with Docker Compose, and a free TMDB API key (the "API Key"
 2. Open `.env`, set `DB_PASSWORD` to a password of your choice and `TMDB_API_KEY` to your key. If another
    PostgreSQL already uses port 5432 on your computer, also change `DB_PORT`, for example to 55432.
 
-3. Build and start the database and the API:
+3. Build and start everything:
 
    ```bash
    docker compose up --build
    ```
 
-4. In a second terminal, check that it runs:
+4. Open <http://localhost:3000> and create an account.
+
+   If the page says that SceneIt is not available, the API is still starting. This command shows whether it is
+   ready; it should answer `{"status":"ok","app":"SceneIt"}`:
 
    ```bash
    curl localhost:8080/api/health
    ```
-
-   Expected response: `{"status":"ok","app":"SceneIt"}`
 
 Stop it with `Ctrl+C` or `docker compose down`. The data stays in the `pgdata` volume. The database tables are
 created and changed by Flyway migrations every time the API starts.
@@ -47,7 +49,7 @@ created and changed by Flyway migrations every time the API starts.
 All passwords and keys come from environment variables. The real `.env` is in `.gitignore` and must never be
 committed.
 
-### Try it with curl
+### Try the API with curl
 
 `-c` saves the login cookie and `-b` sends it back:
 
@@ -110,7 +112,8 @@ not exist or is not yours to see, 409 for conflicts and 503 when TMDB is unavail
 
 ```mermaid
 flowchart TD
-    client[Client] --> security[security<br/>login and sessions]
+    browser[Browser] --> nginx[frontend<br/>nginx with the web pages]
+    nginx -- /api --> security[security<br/>login and sessions]
     security --> controller
     controller[controller<br/>HTTP and JSON] --> service[service<br/>business rules]
     service --> engine[recommendation<br/>RecommendationEngine, Scorer]
@@ -125,7 +128,7 @@ flowchart TD
 Services know only interfaces, so they never see SQL or TMDB's JSON. Tests replace the database and TMDB with
 simple in-memory versions.
 
-All code is in `src/main/java/bg/tues/sceneit/`:
+The Java code is in `src/main/java/bg/tues/sceneit/`:
 
 | Package | Responsibility |
 | --- | --- |
