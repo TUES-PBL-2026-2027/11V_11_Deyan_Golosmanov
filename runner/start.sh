@@ -17,7 +17,8 @@ read_deployer_secret() {
     kubectl --context "$CONTEXT" -n "$NAMESPACE" get secret deployer-token -o jsonpath="{.data['$1']}"
 }
 
-# A kubeconfig with the limited "deployer" account, not with the admin account of the cluster.
+# Prints a kubeconfig with the given certificate and token. They belong to the limited "deployer" account, not to
+# the admin account of the cluster.
 deployer_kubeconfig() {
     cat <<EOF
 apiVersion: v1
@@ -26,11 +27,11 @@ clusters:
   - name: sceneit
     cluster:
       server: $CLUSTER_URL
-      certificate-authority-data: $(read_deployer_secret 'ca\.crt')
+      certificate-authority-data: $1
 users:
   - name: deployer
     user:
-      token: $(read_deployer_secret token | base64 -d)
+      token: $2
 contexts:
   - name: sceneit
     context:
@@ -43,8 +44,12 @@ EOF
 
 docker build -t "$CONTAINER" .
 
-# Both are read before the old runner is removed, so a problem here leaves it running.
-kubeconfig="$(deployer_kubeconfig)"
+# In a new cluster it takes a moment until Kubernetes creates the token.
+kubectl --context "$CONTEXT" -n "$NAMESPACE" wait --for=jsonpath='{.data.token}' secret/deployer-token --timeout=60s
+
+# Everything is read before the old runner is removed, so a problem here leaves it running.
+certificate="$(read_deployer_secret 'ca\.crt')"
+token="$(read_deployer_secret token | base64 -d)"
 registration_token="$(gh api -X POST "repos/$REPOSITORY/actions/runners/registration-token" --jq .token)"
 
 docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
@@ -52,7 +57,8 @@ docker run -d --name "$CONTAINER" --network "$NETWORK" --restart unless-stopped 
     --cap-drop ALL --security-opt no-new-privileges --memory 1g "$CONTAINER"
 
 # Secrets go through standard input, so they do not appear in the list of running processes.
-docker exec -i "$CONTAINER" bash -c 'umask 077; mkdir -p ~/.kube; cat > ~/.kube/config' <<<"$kubeconfig"
+docker exec -i "$CONTAINER" bash -c 'umask 077; mkdir -p ~/.kube; cat > ~/.kube/config' \
+    <<<"$(deployer_kubeconfig "$certificate" "$token")"
 docker exec -i -e REPOSITORY="$REPOSITORY" "$CONTAINER" bash -c '
     read -r token
     ./config.sh --unattended --replace --name sceneit-laptop --labels sceneit \
