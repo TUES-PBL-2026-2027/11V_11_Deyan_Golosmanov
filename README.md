@@ -141,8 +141,8 @@ All code is in `src/main/java/bg/tues/sceneit/`:
 
 ## Recommendations
 
-Candidates are the titles friends rated plus TMDB's suggestions for the user's 3 best rated titles. A user without
-ratings, or for whom TMDB has no suggestions, gets popular titles. Titles the user already logged are never recommended.
+Candidates are the titles friends rated plus TMDB's suggestions for the user's 3 best rated titles, counting only
+ratings of 6 or more. A user without such ratings, or for whom TMDB has no suggestions, gets popular titles. Titles the user already logged are never recommended.
 
 Each candidate gets up to three opinions, each with a score from 0 to 1 and a weight:
 

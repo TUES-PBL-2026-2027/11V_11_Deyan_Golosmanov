@@ -19,6 +19,7 @@ import java.util.List;
 public class CatalogSuggestions {
 
     private static final int FAVOURITE_COUNT = 3;
+    private static final int MIN_FAVOURITE_RATING = 6;
     private static final Comparator<WatchLog> BEST_RATED_FIRST =
             Comparator.comparingInt((WatchLog log) -> log.entry().rating().value()).reversed();
 
@@ -31,7 +32,7 @@ public class CatalogSuggestions {
     }
 
     /**
-     * Titles similar to the user's best rated ones, or popular titles if there are none. Returns nothing if the
+     * Titles similar to the ones the user liked most, or popular titles if there are none. Returns nothing if the
      * catalog is down, because friends' titles can still be recommended without it.
      *
      * @param ratedLogs the user's logs that have a {@link Rating}
@@ -48,6 +49,7 @@ public class CatalogSuggestions {
 
     private List<Media> findSimilarToFavourites(List<WatchLog> ratedLogs) {
         return ratedLogs.stream()
+                .filter(log -> log.entry().rating().value() >= MIN_FAVOURITE_RATING)
                 .sorted(BEST_RATED_FIRST)
                 .limit(FAVOURITE_COUNT)
                 .flatMap(favourite -> mediaCatalog.findSimilar(favourite.media().key()).stream())

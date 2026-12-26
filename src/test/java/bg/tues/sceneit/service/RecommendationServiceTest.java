@@ -88,6 +88,26 @@ class RecommendationServiceTest {
     }
 
     @Test
+    void dislikedTitlesAreNotUsedToFindSimilarOnes() {
+        social.watched(deyan, INCEPTION, 5);
+        social.watched(deyan, HEAT, 6);
+        catalog.setSimilar(INCEPTION.key(), DUNE);
+        catalog.setSimilar(HEAT.key(), ARRIVAL);
+
+        assertThat(service.recommendFor(deyan.id())).extracting(Recommendation::key).containsExactly(ARRIVAL.key());
+        assertThat(catalog.requestedKeys()).containsExactly(HEAT.key());
+    }
+
+    @Test
+    void userWhoDislikedEverythingGetsPopularTitles() {
+        social.watched(deyan, INCEPTION, 1);
+        catalog.setSimilar(INCEPTION.key(), DUNE);
+        catalog.setPopular(ARRIVAL);
+
+        assertThat(service.recommendFor(deyan.id())).extracting(Recommendation::key).containsExactly(ARRIVAL.key());
+    }
+
+    @Test
     void newUserGetsPopularTitles() {
         catalog.setPopular(ARRIVAL);
 
