@@ -243,6 +243,7 @@
   padding: 0.5rem;
   color: var(--dim);
   font: 800 1.25rem / 1 var(--title-font);
+  overflow-wrap: break-word;
   text-align: center;
 }
 
