@@ -10,9 +10,11 @@ import { renderTitlesPage } from "./pages/titles.js";
 
 const APP_NAME = "SceneIt";
 
-// The key is the first part of the address after "#/".
+const START_PAGE = "";
+
+// The key is the first part of the address after "#/". An address that does not exist opens the start page.
 const PAGES = {
-  "": { title: "Feed", render: renderFeedPage },
+  [START_PAGE]: { title: "Feed", render: renderFeedPage },
   "for-you": { title: "For you", render: renderRecommendationsPage },
   search: { title: "Search", render: renderSearchPage },
   titles: { title: "My titles", render: renderTitlesPage },
@@ -27,7 +29,8 @@ const nav = document.getElementById("site-nav");
  * so after logging in the user lands where they wanted to go.
  */
 export function showCurrentPage() {
-  const [, name = "", parameter] = window.location.hash.split("/");
+  const [, requestedName = "", parameter] = window.location.hash.split("/");
+  const name = Object.hasOwn(PAGES, requestedName) ? requestedName : START_PAGE;
   const page = choosePage(name, parameter);
   document.title = `${page.title} - ${APP_NAME}`;
   markCurrentLink(name);
@@ -49,7 +52,7 @@ function choosePage(name, parameter) {
   if (name === "friends" && parameter) {
     return { title: parameter, render: (container) => renderFriendPage(container, parameter) };
   }
-  return PAGES[name] ?? PAGES[""];
+  return PAGES[name];
 }
 
 function markCurrentLink(name) {

@@ -1,8 +1,10 @@
 import { ApiError } from "../api.js";
 import { element } from "../dom.js";
 
+const HTTP_NOT_FOUND = 404;
+
 /**
- * Fills the container with loaded data: first a loading sign, then the content, or an error with a retry button.
+ * Fills the container with loaded data: first a loading sign, then the content, or an error, with a retry button if that can help.
  *
  * @param load returns a promise of the data
  * @param render receives the data and fills the container
@@ -16,7 +18,7 @@ export async function showLoaded(container, load, render) {
     if (!(error instanceof ApiError)) {
       throw error;
     }
-    container.replaceChildren(errorWithRetry(error.message, () => showLoaded(container, load, render)));
+    container.replaceChildren(loadError(error, () => showLoaded(container, load, render)));
     return;
   }
   // The user may have opened another page or started a newer search while this one was loading.
@@ -32,8 +34,10 @@ function loadingSign() {
     "Loading…");
 }
 
-function errorWithRetry(message, retry) {
+function loadError(error, retry) {
+  // Something that does not exist will not appear by asking again.
+  const canRetry = error.status !== HTTP_NOT_FOUND;
   return element("div", { className: "load-error", role: "alert" },
-    element("p", {}, message),
-    element("button", { type: "button", className: "button", onclick: retry }, "Try again"));
+    element("p", {}, error.message),
+    canRetry ? element("button", { type: "button", className: "button", onclick: retry }, "Try again") : null);
 }
