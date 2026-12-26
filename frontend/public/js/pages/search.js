@@ -21,9 +21,15 @@ export function renderSearchPage(container) {
   container.append(element("h1", {}, "What did you watch?"), form, status, results);
 
   let typingTimer;
+  let lastQuery = null;
   const searchNow = () => {
     clearTimeout(typingTimer);
-    search(input.value.trim(), status, results);
+    const query = input.value.trim();
+    // The button right after typing, or a double click on it, would only repeat the same search.
+    if (query !== lastQuery) {
+      lastQuery = query;
+      search(query, status, results);
+    }
   };
   input.oninput = () => {
     clearTimeout(typingTimer);
