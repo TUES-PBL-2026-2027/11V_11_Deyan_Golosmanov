@@ -43,6 +43,13 @@ class MediaSearchServiceTest {
     }
 
     @Test
+    void searchReplacesInvisibleCharactersWithSpaces() {
+        service.search("breaking\u0000\tbad\n");
+
+        assertThat(catalog.receivedQueries()).containsExactly("breaking bad");
+    }
+
+    @Test
     void searchRejectsTooShortQuery() {
         String tooShort = "a".repeat(MediaSearchService.QUERY_MIN_LENGTH - 1);
 
