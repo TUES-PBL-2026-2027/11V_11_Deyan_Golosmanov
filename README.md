@@ -101,7 +101,7 @@ Every endpoint needs a login, except the ones marked "public". The current user 
 | GET | `/api/logs/{id}/comments` | Comments on my log or a friend's log |
 | POST | `/api/logs/{id}/comments` | Adds a comment: `text` |
 | DELETE | `/api/comments/{id}` | Deletes my comment |
-| GET | `/api/recommendations` | Up to 20 titles with `score` from 0 to 1 and `reasons` |
+| GET | `/api/recommendations` | Up to 20 titles, each with `media`, a `score` from 0 to 1 and `reasons` |
 
 Errors come back as `{"error": "..."}` with 400 for invalid input, 401 without a login, 404 when something does
 not exist or is not yours to see, 409 for conflicts and 503 when TMDB is unavailable.

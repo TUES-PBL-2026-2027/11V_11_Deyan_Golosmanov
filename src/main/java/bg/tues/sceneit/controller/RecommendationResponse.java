@@ -1,21 +1,18 @@
 package bg.tues.sceneit.controller;
 
-import bg.tues.sceneit.domain.MediaType;
-import bg.tues.sceneit.recommendation.Recommendation;
+import bg.tues.sceneit.service.RecommendedTitle;
 
 import java.util.List;
 
 /**
  * @param score how well the title fits the user, from 0 to 1
  */
-public record RecommendationResponse(int tmdbId, MediaType type, String title, double score, List<String> reasons) {
+public record RecommendationResponse(MediaSummaryResponse media, double score, List<String> reasons) {
 
-    public static RecommendationResponse from(Recommendation recommendation) {
+    public static RecommendationResponse from(RecommendedTitle recommendedTitle) {
         return new RecommendationResponse(
-                recommendation.key().tmdbId(),
-                recommendation.key().type(),
-                recommendation.title(),
-                recommendation.score(),
-                recommendation.reasons());
+                MediaSummaryResponse.from(recommendedTitle.media()),
+                recommendedTitle.score(),
+                recommendedTitle.reasons());
     }
 }

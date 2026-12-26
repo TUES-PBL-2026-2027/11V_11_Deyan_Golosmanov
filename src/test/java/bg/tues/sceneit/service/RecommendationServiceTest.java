@@ -7,7 +7,6 @@ import bg.tues.sceneit.domain.UserProfile;
 import bg.tues.sceneit.recommendation.FriendScorer;
 import bg.tues.sceneit.recommendation.GenreScorer;
 import bg.tues.sceneit.recommendation.PublicScorer;
-import bg.tues.sceneit.recommendation.Recommendation;
 import bg.tues.sceneit.recommendation.RecommendationEngine;
 import bg.tues.sceneit.support.FakeMediaCatalog;
 import bg.tues.sceneit.support.SocialFixture;
@@ -55,10 +54,21 @@ class RecommendationServiceTest {
         shareThreeRatingsWithIvan();
         social.watched(ivan, ARRIVAL, 9);
 
-        Recommendation recommendation = service.recommendFor(deyan.id()).getFirst();
+        RecommendedTitle recommendation = service.recommendFor(deyan.id()).getFirst();
 
-        assertThat(recommendation.key()).isEqualTo(ARRIVAL.key());
+        assertThat(recommendation.media().key()).isEqualTo(ARRIVAL.key());
         assertThat(recommendation.reasons()).containsExactly("ivan (100% taste match) rated it 9/10", "8.0 on TMDB");
+    }
+
+    @Test
+    void titleSuggestedByFriendAndCatalogAppearsOnce() {
+        shareThreeRatingsWithIvan();
+        social.watched(ivan, ARRIVAL, 9);
+        catalog.setSimilar(INCEPTION.key(), ARRIVAL);
+
+        assertThat(service.recommendFor(deyan.id()))
+                .extracting(title -> title.media().key())
+                .containsExactly(ARRIVAL.key());
     }
 
     @Test
@@ -79,10 +89,10 @@ class RecommendationServiceTest {
         social.watched(deyan, ARRIVAL, 9);
         catalog.setSimilar(INCEPTION.key(), DUNE);
 
-        List<Recommendation> recommendations = service.recommendFor(deyan.id());
+        List<RecommendedTitle> recommendations = service.recommendFor(deyan.id());
 
         assertThat(catalog.requestedKeys()).containsExactly(INCEPTION.key(), ARRIVAL.key(), HEAT.key());
-        assertThat(recommendations).extracting(Recommendation::key).containsExactly(DUNE.key());
+        assertThat(recommendations).extracting(title -> title.media().key()).containsExactly(DUNE.key());
         assertThat(recommendations.getFirst().reasons())
                 .containsExactly("8.0 on TMDB", "you rate Science Fiction highly");
     }
@@ -94,7 +104,7 @@ class RecommendationServiceTest {
         catalog.setSimilar(INCEPTION.key(), DUNE);
         catalog.setSimilar(HEAT.key(), ARRIVAL);
 
-        assertThat(service.recommendFor(deyan.id())).extracting(Recommendation::key).containsExactly(ARRIVAL.key());
+        assertThat(service.recommendFor(deyan.id())).extracting(title -> title.media().key()).containsExactly(ARRIVAL.key());
         assertThat(catalog.requestedKeys()).containsExactly(HEAT.key());
     }
 
@@ -104,14 +114,14 @@ class RecommendationServiceTest {
         catalog.setSimilar(INCEPTION.key(), DUNE);
         catalog.setPopular(ARRIVAL);
 
-        assertThat(service.recommendFor(deyan.id())).extracting(Recommendation::key).containsExactly(ARRIVAL.key());
+        assertThat(service.recommendFor(deyan.id())).extracting(title -> title.media().key()).containsExactly(ARRIVAL.key());
     }
 
     @Test
     void newUserGetsPopularTitles() {
         catalog.setPopular(ARRIVAL);
 
-        assertThat(service.recommendFor(deyan.id())).extracting(Recommendation::key).containsExactly(ARRIVAL.key());
+        assertThat(service.recommendFor(deyan.id())).extracting(title -> title.media().key()).containsExactly(ARRIVAL.key());
     }
 
     @Test
@@ -119,7 +129,7 @@ class RecommendationServiceTest {
         social.watched(deyan, INCEPTION, 9);
         catalog.setPopular(ARRIVAL);
 
-        assertThat(service.recommendFor(deyan.id())).extracting(Recommendation::key).containsExactly(ARRIVAL.key());
+        assertThat(service.recommendFor(deyan.id())).extracting(title -> title.media().key()).containsExactly(ARRIVAL.key());
     }
 
     @Test
@@ -129,9 +139,9 @@ class RecommendationServiceTest {
         social.watched(ivan, classic, 10);
         catalog.setPopular(poorlyRated, ARRIVAL);
 
-        List<Recommendation> recommendations = service.recommendFor(deyan.id());
+        List<RecommendedTitle> recommendations = service.recommendFor(deyan.id());
 
-        assertThat(recommendations).extracting(Recommendation::key)
+        assertThat(recommendations).extracting(title -> title.media().key())
                 .containsExactly(ARRIVAL.key(), poorlyRated.key());
         assertThat(recommendations.getFirst().score()).isCloseTo(0.725, within(TOLERANCE));
         assertThat(recommendations.getLast().score()).isLessThan(0.65);
@@ -152,7 +162,7 @@ class RecommendationServiceTest {
         social.watched(ivan, ARRIVAL, 9);
         catalog.goDown();
 
-        assertThat(service.recommendFor(deyan.id())).extracting(Recommendation::key).containsExactly(ARRIVAL.key());
+        assertThat(service.recommendFor(deyan.id())).extracting(title -> title.media().key()).containsExactly(ARRIVAL.key());
     }
 
     @Test
